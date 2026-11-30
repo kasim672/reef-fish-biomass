@@ -15,5 +15,5 @@ def make_session(retries: int = 3) -> requests.Session:
     s = requests.Session()
     retry = Retry(total=retries, backoff_factor=1.0, status_forcelist=(500, 502, 503, 504), allowed_methods=("GET",))
     s.mount("https://", HTTPAdapter(max_retries=retry))
-    s.headers["User-Agent"] = "reef-fish-biomass-upscaling/0.1 (research code)"
+    s.headers["User-Agent"] = "reef-fish-biomass/0.1 (research code)"
     return s

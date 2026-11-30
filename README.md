@@ -1,6 +1,6 @@
 # Reef fish biomass upscaling
 
-[![tests](https://github.com/kasim672/reef-fish-biomass-upscaling/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/reef-fish-biomass-upscaling/actions/workflows/tests.yml)
+[![tests](https://github.com/kasim672/reef-fish-biomass/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/reef-fish-biomass/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
 
