@@ -3,8 +3,55 @@
 [![tests](https://github.com/kasim672/reef-fish-biomass/actions/workflows/tests.yml/badge.svg)](https://github.com/kasim672/reef-fish-biomass/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 ![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)
+![Status: pipeline and protocol, nothing fitted](https://img.shields.io/badge/status-pipeline%20and%20protocol%2C%20nothing%20fitted-orange.svg)
 
-This repository studies how well gridded and satellite-derived covariates predict reef fish biomass measured by visual census at survey sites, how well such predictions transfer to unsurveyed reefs under spatial cross-validation, and how much uncertainty a prediction grid for the Saudi Arabian Red Sea coast carries. Survey biomass comes from Reef Life Survey transects converted with FishBase length-weight parameters. Five statistical models, three cross-validation schemes and two interval methods are implemented. A separate fish detection and counting baseline for underwater images is included.
+This repository asks how well gridded and satellite-derived covariates predict reef fish biomass at survey sites, how well such predictions transfer to unsurveyed reefs under spatial cross-validation, and how much uncertainty a prediction grid for the Saudi Arabian Red Sea coast carries. Survey biomass comes from Reef Life Survey transects converted with FishBase length-weight parameters. The data pipeline, five statistical models, three cross-validation schemes and two interval methods are implemented and tested. No model has been fitted to the survey data, so the repository reports no results; it reports the data and the pre-registered protocol. A separate fish detection and counting baseline for underwater images is also included.
+
+![Survey sites](figures/survey_sites_overview.png)
+
+*Survey sites in the study table, 1,376 sites in 20 countries; the 29 Red Sea sites are red.*
+
+## At a glance
+
+| Item | Content |
+|---|---|
+| Research question | Which covariates predict reef fish biomass, how well does the prediction transfer to unsurveyed reefs, and how far can a Red Sea grid be trusted |
+| Data | Reef Life Survey Method 1 transects: 2,877 site-date rows, 1,376 sites, 19 survey years; 29 sites in the Red Sea box; 10 covariates; 14,118-cell Saudi Red Sea prediction grid |
+| Methods | 5 models (log-normal GLM, gamma GLM, spline GLM, histogram gradient boosting, random forest); random, spatial-block and leave-region-out cross-validation; Red Sea holdout; block-bootstrap intervals; conformal and quantile intervals; permutation and group importance; area of applicability |
+| Status | Pipeline, models, evaluation code and grid covariates implemented; 121 tests pass; no model fitted, no results |
+| Hardware used | Tabular models on CPU (about 12 min estimated for E1, not measured on real data); the detector baseline needs a GPU, about 3 h on an 8 GB card (estimated) |
+
+## Contents
+
+1. [Research questions](#1-research-questions-and-pre-registered-hypotheses)
+2. [Motivation](#2-motivation)
+3. [What this repository provides](#3-what-this-repository-provides)
+4. [Data](#4-data)
+5. [Methods](#5-methods)
+6. [Planned experiments](#6-planned-experiments)
+7. [Validity and limitations](#7-validity-and-limitations)
+8. [Reproduce](#8-reproduce)
+9. [Repository structure](#9-repository-structure)
+10. [References and licences](#10-references-and-licences)
+11. [Citation and licence](#11-citation-and-licence)
+
+## Quick start
+
+```
+git clone https://github.com/kasim672/reef-fish-biomass.git
+cd reef-fish-biomass
+python -m venv .venv && source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+python scripts/download_surveys.py                         # survey tables
+python scripts/download_grids.py                           # SST, chlorophyll-a, GEBCO grids, about 213 MB
+python scripts/build_covariates.py --bulk                  # sample grids at all sites
+python -m pytest -q                                        # tests, no network or GPU needed
+python scripts/fit_models.py --dry-run --out results/model # first experiment, dry run: design matrix and folds
+python scripts/fit_models.py --out results/model           # E1 to E3, CPU
+```
+
+The PyTorch install is only needed for the detector baseline. Full command list: Section 8.
 
 **Status: data pipeline, models and evaluation code are implemented and tested, and the covariates of the Saudi Red Sea prediction grid are built, so experiment E4 (upscaling) is runnable once a model is fitted. Experiments have not been run yet, so no results are reported.**
 
