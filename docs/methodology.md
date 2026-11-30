@@ -48,6 +48,8 @@ The block side is 100 km by default, a placeholder. `cv.block_size_from: variogr
 
 **Metric intervals.** `bootstrap.n_boot` (1,000) block-bootstrap replicates resample whole spatial blocks with replacement and give 95 % percentile intervals of pooled RMSE, MAE and R2 (`src/model/bootstrap.py`; columns `rmse_lo`, `rmse_hi` and so on in `cv.csv`). The intervals describe the sampling of sites, not the variability of model fitting, and are unreliable with few blocks. In the Red Sea holdout the blocks are formed from the 29 test sites only.
 
+**Paired differences.** For every pair of models and every scheme, `cv_paired_differences.csv` holds the difference (first model minus second) of pooled RMSE, MAE and R2 with a 95 % percentile interval from the same block draws for both models (`paired_difference_table` in `src/model/bootstrap.py`; columns `model_a`, `model_b`, `scheme`, `metric`, `difference`, `lo`, `hi`, `seed`). A negative RMSE difference means that `model_a` has the lower error. The protocol rule for H2 uses the mean difference over seeds and this interval; the table gives one interval per seed and does not pool them.
+
 ## 6. Prediction intervals
 
 Code: `src/model/intervals.py`. Nominal level 80 % (`alpha` 0.2).
@@ -59,11 +61,19 @@ Metrics: coverage and mean width on y, pooled over out-of-fold sites, under rand
 
 ## 7. Importance
 
-Permutation importance of `rf` on held-out spatial folds, as the RMSE increase in ln-units (10 repeats). Correlated covariates share importance. Grouped importance and drop-group refits are planned and not implemented.
+Permutation importance of `rf` on held-out spatial folds, as the RMSE increase in ln-units (10 repeats). Correlated covariates share importance, so group-level results are written as well (`group_importance.csv`, `src/model/importance.py`). The groups are set in `importance.groups` of `configs/model.yaml`: ocean (`sst_*`, `chl_*`), geomorphology (`gebco_*`), human pressure (`dist_coast_km`, `pop_*`) and habitat (`s2_*`, empty on the current table). Per spatial-block fold and for each group:
+
+- `grouped_permutation`: the columns of the group are shuffled together with one row permutation in the test fold, and the RMSE increase of the full `rf` is recorded (10 repeats).
+- `drop_group`: `rf` is refitted without the group on the same training fold; the value is the test RMSE without the group minus the test RMSE of the full model.
+- `single_group`: `rf` is refitted with the group alone; the value is its test RMSE minus the test RMSE of the full model.
+
+The table reports the mean and the standard deviation over folds, for each seed. A refit that would leave no columns is NaN. The protocol (section 7) applies drop-group and single-group to M3 and M4; the code runs them for `rf` only. Importance is not causal.
 
 ## 8. Upscaling grid
 
-Code: `src/model/grid.py`, `scripts/make_prediction_grid.py`. Cells of 0.0125 degrees (about 1.4 km) with depth 0.5 to 30 m and within 40 km of the Saudi Arabian coast (Natural Earth admin-0, SAU), excluding cells nearer to another country. This depth rule is a proxy for reef habitat and includes sand and seagrass. A reef extent layer can be passed with `--reef-polygons`; none has been obtained. The grid has 14,118 cells (`data/derived/saudi_red_sea_grid_extent.csv.gz`, `figures/saudi_prediction_grid_extent.png`), built from GEBCO_2020 downloaded for the Red Sea (2.8 MB). Covariates for the grid cells are not built yet.
+Code: `src/model/grid.py`, `scripts/make_prediction_grid.py`. Cells of 0.0125 degrees (about 1.4 km) with depth 0.5 to 30 m and within 40 km of the Saudi Arabian coast (Natural Earth admin-0, SAU), excluding cells nearer to another country. This depth rule is a proxy for reef habitat and includes sand and seagrass. A reef extent layer can be passed with `--reef-polygons`; none has been obtained. The grid has 14,118 cells (`data/derived/saudi_red_sea_grid_extent.csv.gz`, `figures/saudi_prediction_grid_extent.png`), built from GEBCO_2020 downloaded for the Red Sea (2.8 MB).
+
+**Grid covariates.** `scripts/build_grid_covariates.py` treats each cell as a site and calls the functions used for the site table: `grids.grid_covariates` (SST and chlorophyll-a statistics from the same 46 composites each, GEBCO depth and rugosity at 0.025 degrees, nearest valid cell within 30 km), `build.population_covariates` (WorldPop 2020 Saudi Arabia raster, sum within 50 km and the gravity index within 100 km, same country only) and `geo.distance_to_coast_km` (Natural Earth 10 m land and minor islands). The only difference is speed: the land polygons are reduced once per 1 degree tile before the distance function is called, which gives the same value (tested against the direct call, `tests/test_grid_covariates.py`). The output has the 12 non-Sentinel-2 columns of `data/derived/covariates.csv` in the same order and units. The grid `depth_m` column (GEBCO at 0.0125 degrees) defines the mask only; the model covariate `gebco_depth_m` is sampled with the site function at 0.025 degrees. Sentinel-2 columns are not built for the grid: the protocol lists them as habitat covariates, but they exist for 34 of 1,376 sites, the coverage rule drops them from the model, and a model that does not use a column cannot be applied to it. SST and chlorophyll-a are the same climatologies as at the sites, so the grid inherits their timing deviation. A grid cell is not a survey site: it has no survey date, and the covariates do not depend on one.
 
 Each cell gets the `rf` prediction, the conformal interval, `pred_median_kg_ha` (exp of the prediction, a median) and `extrapolation_fraction`, the share of covariates outside the training range. Totals over cells need a bias correction that is not implemented, so no total biomass is computed.
 

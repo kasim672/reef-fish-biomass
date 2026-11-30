@@ -24,6 +24,7 @@ import pandas as pd  # noqa: E402
 
 from src.model.config import load_config  # noqa: E402
 from src.model.cv import assign_blocks  # noqa: E402
+from src.model.metadata import run_metadata, write_metadata  # noqa: E402
 from src.model.models import MODEL_NAMES  # noqa: E402
 from src.model.blocks import resolve_block_km  # noqa: E402
 from src.model.workflow import (build_aoa, build_table, fit_and_predict_grid,  # noqa: E402
@@ -79,6 +80,11 @@ def main(argv=None) -> int:
 
     X, y, meta = build_table(sites, cov, cfg)
     print(f"{len(y)} sites, {X.shape[1]} covariates: {list(X.columns)}")
+    if args.grid:  # fail before any fitting if the grid lacks a model covariate
+        absent = [c for c in X.columns if c not in pd.read_csv(args.grid, nrows=0).columns]
+        if absent:
+            ap.error(f"--grid file lacks the model covariates {absent}")
+        print(f"grid file has all {X.shape[1]} model covariates")
     if args.dry_run:
         import json
 
@@ -102,7 +108,14 @@ def main(argv=None) -> int:
             aoa = build_aoa(X, meta, tables["importance"], cfg["cv"]["n_splits"], block_km)
             print("AOA:", aoa.summary(grid_X[list(X.columns)]))
         tables["grid_predictions"] = fit_and_predict_grid(X, y, blocks, grid_X, cfg, aoa=aoa).reset_index()
-    for p in save_tables(tables, out):
+    data = {"sites": ROOT / "data/derived/sites.csv", "covariates": ROOT / "data/derived/covariates.csv",
+            "table": args.table, "grid": args.grid, "config": args.config}
+    if args.synthetic:
+        data = {"config": args.config}
+    meta = run_metadata(cfg, ROOT, cfg["cv"]["seeds"], data, command=sys.argv if argv is None else ["fit_models.py", *argv],
+                        extra={"synthetic": bool(args.synthetic), "n_sites": int(len(y)), "covariates": list(X.columns),
+                               "models": list(args.models), "block_km": float(block_km)})
+    for p in [*save_tables(tables, out), write_metadata(meta, out)]:
         print("wrote", p)
     print(tables["cv"].groupby(["model", "scheme"])[["rmse", "r2"]].mean().round(3).to_string())
     if args.synthetic:

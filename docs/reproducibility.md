@@ -23,6 +23,7 @@ python scripts/download_grids.py                       # 96 ERDDAP requests, 213
 python scripts/build_covariates.py --bulk              # samples the grids at all sites and writes data/derived/covariates.csv
 python scripts/investigate_biomass_columns.py          # biomass column comparison
 python scripts/validate_grid_covariates.py             # coverage counts, writes results/data/covariate_coverage.json
+python scripts/build_grid_covariates.py                # grid covariates from the same rasters, about 3 min; writes data/derived/grid_covariates.csv.gz and results/data/grid_covariate_coverage.json
 python scripts/make_figures.py                         # figures/
 ```
 
@@ -36,7 +37,7 @@ Derived tables in `data/derived/` (`sites.csv`, `covariates.csv`, `covariates_un
 python -m pytest -q
 ```
 
-Tests use synthetic tables, fake HTTP sessions and synthetic rasters; none needs the network. 107 tests: 107 passed in the development tree, where the Brackish files and COCO weights are present (`docs/test_output.txt`); in a clean copy of the public files 2 tests that need those files are skipped. Markers: `data` (needs downloaded files), `gpu`, `integration`. Output of the last run is in `docs/test_output.txt`.
+Tests use synthetic tables, fake HTTP sessions and synthetic rasters; none needs the network. 121 tests: 121 passed in the development tree, where the Brackish files and COCO weights are present (`docs/test_output.txt`); in a clean copy of the public files 2 tests that need those files are skipped. Markers: `data` (needs downloaded files), `gpu`, `integration`. Output of the last run is in `docs/test_output.txt`.
 
 ## Experiments (not yet run)
 
@@ -46,10 +47,11 @@ python scripts/fit_models.py --dry-run --out results/model     # design matrix, 
 python scripts/fit_models.py --out results/model              # reads load_sites and covariates.csv
 python scripts/fit_models.py --out results/model --red-sea-holdout   # adds red_sea_holdout.csv (fit outside the Red Sea box, predict its 29 sites)
 python scripts/fit_models.py --out results/model --block-size-from variogram_residual   # block side from the variogram range
-python scripts/make_prediction_grid.py --elevation <elevation.nc|.tif> \
-    --countries data/external/ne_10m_admin_0_countries.zip --out data/processed/grid.csv.gz \
-    --covariates data/processed/grid_covariates.csv.gz --columns-from data/processed/site_table.csv
-python scripts/fit_models.py --grid data/processed/grid_covariates.csv.gz --out results/model
+python scripts/make_prediction_grid.py --elevation data/raw/grids/redsea/gebco_redsea_stride3.nc \
+    --countries data/external/ne_10m_admin_0_countries.zip --out data/derived/saudi_red_sea_grid_extent.csv.gz   # grid cells only
+python scripts/build_grid_covariates.py                                       # grid covariates (E4 input)
+python scripts/fit_models.py --dry-run --grid data/derived/grid_covariates.csv.gz   # checks that the grid has every model covariate; fits nothing
+python scripts/fit_models.py --grid data/derived/grid_covariates.csv.gz --out results/model   # E1 to E4
 ```
 
 `fit_models.py` writes `cv.csv` (with block-bootstrap interval columns), `intervals.csv`, `importance.csv`, with `--red-sea-holdout` `red_sea_holdout.csv` and, with `--grid`, `grid_predictions.csv` (with `dissimilarity_index` and `inside_aoa`). The protocol requires each results file to record the configuration, a hash of the data table, package versions and the date; `fit_models.py` writes the three tables and does not yet record these. This is a gap to close before the first run.
@@ -70,5 +72,5 @@ python scripts/train_detector.py --config configs/video.yaml --out-dir <output d
 
 ## Known external issues
 
-- Grid covariates are not built: `make_prediction_grid.py --covariates` still calls the slow per-point builder. The grid cells need sampling from the downloaded grids (`src/covariates/grids.py`) plus coast and population. The 14,118-cell grid extent exists.
+- `make_prediction_grid.py --covariates` still calls the slow per-point builder; use `scripts/build_grid_covariates.py` instead. It needs no network: it reads `data/raw/grids` (SST, chlorophyll-a, GEBCO), `data/raw/worldpop/sau_ppp_2020_1km.tif` and `data/raw/naturalearth`. No download was needed for it.
 - The Natural Earth countries file (4.9 MB) for the grid is in `data/external/` (git-ignored); the land files for distance to coast are in `data/raw/naturalearth/`.

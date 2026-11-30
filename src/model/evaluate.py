@@ -53,15 +53,18 @@ def summarise(y: np.ndarray, oof: np.ndarray) -> dict[str, float]:
 
 def compare_schemes(name: str, X: pd.DataFrame, y: np.ndarray, splits_by_scheme: Mapping[str, Sequence[Split]],
                     params: Mapping[str, Any] | None = None, seed: int = 0, blocks: np.ndarray | None = None,
-                    n_boot: int = 0, ci: float = 0.95) -> pd.DataFrame:
+                    n_boot: int = 0, ci: float = 0.95, oof_out: dict | None = None) -> pd.DataFrame:
     """Pooled OOF RMSE, MAE and R2 of one model under each CV scheme.
 
     With `blocks` (one block id per site) and n_boot > 0, columns `<metric>_lo` and `<metric>_hi` hold
-    block-bootstrap percentile intervals of the pooled metrics (see bootstrap.py)."""
+    block-bootstrap percentile intervals of the pooled metrics (see bootstrap.py). If `oof_out` is a dict, the
+    out-of-fold predictions are stored in it under the scheme name, for paired comparisons."""
     from .bootstrap import block_bootstrap_ci
     rows = []
     for scheme, splits in splits_by_scheme.items():
         oof, _ = cross_validate(name, X, y, splits, params, seed)
+        if oof_out is not None:
+            oof_out[scheme] = oof
         row = {"model": name, "scheme": scheme, **summarise(y, oof)}
         if blocks is not None and n_boot > 0:
             t = block_bootstrap_ci(y, oof, blocks, n_boot=n_boot, ci=ci, seed=seed).set_index("metric")

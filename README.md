@@ -6,7 +6,7 @@
 
 This repository studies how well gridded and satellite-derived covariates predict reef fish biomass measured by visual census at survey sites, how well such predictions transfer to unsurveyed reefs under spatial cross-validation, and how much uncertainty a prediction grid for the Saudi Arabian Red Sea coast carries. Survey biomass comes from Reef Life Survey transects converted with FishBase length-weight parameters. Five statistical models, three cross-validation schemes and two interval methods are implemented. A separate fish detection and counting baseline for underwater images is included.
 
-**Status: data pipeline, models and evaluation code are implemented and tested. Experiments have not been run yet, so no results are reported.**
+**Status: data pipeline, models and evaluation code are implemented and tested, and the covariates of the Saudi Red Sea prediction grid are built, so experiment E4 (upscaling) is runnable once a model is fitted. Experiments have not been run yet, so no results are reported.**
 
 ## 1. Research questions and pre-registered hypotheses
 
@@ -23,11 +23,11 @@ Reef fish biomass is surveyed at far fewer sites than there are reefs, so studie
 ## 3. What this repository provides
 
 - `src/surveys`: download-to-table pipeline for Reef Life Survey Method 1 records, length-weight conversion to kg/ha.
-- `src/covariates`: SST, chlorophyll-a, GEBCO depth and rugosity, distance to coast, WorldPop population, Sentinel-2 summaries per site.
-- `src/model`: five models, random, spatial-block and leave-region-out cross-validation, Red Sea holdout, block bootstrap intervals for CV metrics, semivariogram helper for the block size, split-conformal and quantile intervals, permutation importance, area of applicability, prediction grid.
+- `src/covariates`: SST, chlorophyll-a, GEBCO depth and rugosity, distance to coast, WorldPop population, Sentinel-2 summaries per site; the same covariates for the 14,118 cells of the prediction grid (`scripts/build_grid_covariates.py`, `data/derived/grid_covariates.csv.gz`; no Sentinel-2 columns, because the models do not use them).
+- `src/model`: five models, random, spatial-block and leave-region-out cross-validation, Red Sea holdout, block bootstrap intervals for CV metrics and paired block-bootstrap differences between models, semivariogram helper for the block size, split-conformal and quantile intervals, permutation importance and group importance (grouped permutation, drop-group, single-group), area of applicability, prediction grid, and a `run_metadata.json` per run (configuration, git commit, data hashes, seeds, package versions, time).
 - `src/video`: Faster R-CNN detector with checkpoint resume, Brackish dataset registry with a sequence-level split, mAP at IoU 0.5 and count error.
 - `docs/`: index ([docs/README.md](docs/README.md)), literature review, bibliography (51 entries), research plan, pre-registered protocol, data card, methodology, model card, limitations, reproducibility.
-- `tests/`: 107 tests on synthetic data; 2 skip without the Brackish files and COCO weights; none needs the network or a GPU.
+- `tests/`: 121 tests on synthetic data; 2 skip without the Brackish files and COCO weights; none needs the network or a GPU.
 
 ## 4. Data
 
@@ -43,6 +43,8 @@ Reef fish biomass is surveyed at far fewer sites than there are reefs, so studie
 | Detection images | Brackish dataset (Pedersen et al. 2019), mirror `moondream/brackish_underwater` | CC BY 4.0 per mirror card; original release not stated (UNVERIFIED) | 12,444 images |
 
 Counts computed from `data/derived/sites.csv` and `covariates.csv`: 2,877 site-date rows, 1,376 sites, 5,417 transects, 19 survey years (2008 to 2026), 20 countries; 1,022 sites are in Australia. The Red Sea box holds 29 sites (30 rows): Egypt 13, Saudi Arabia 12, Israel 4. Ten covariates pass the model coverage rule for all 1,376 sites (SST, chlorophyll-a, GEBCO depth and rugosity, distance to coast, population; population is missing at 2 sites); Sentinel-2 summaries exist for 34 sites and are not used by the models. Biomass averaged over dates per site has median 812 kg/ha (range 4.6 to 36,072); per site-date row the median is 704 and the maximum 71,427. The recomputed biomass is on average 0.79 times the value supplied by the source, because the source weights imply lengths of 1.0 to 1.2 times the size-class label (data card, section 5). Both columns are kept. Brackish detection images as supplied: 9,967 train, 1,238 validation, 1,239 test. The supplied splits are at frame level: all 89 video sequences occur in train. The sequence-level split used here has 9,943, 1,243 and 1,258 images in 73, 8 and 8 sequences. Details: [docs/data_card.md](docs/data_card.md).
+
+Prediction grid covariates (`data/derived/grid_covariates.csv.gz`, 0.77 MB): 14,118 cells, 12 columns built with the functions used for the sites, no missing values. Every cell lies inside the site range for SST, chlorophyll-a, GEBCO depth and rugosity, distance to coast and population within 50 km; 0.2 % of the cells lie outside it for the population gravity index (`results/data/grid_covariate_coverage.json`). The medians differ from the site medians (population within 50 km: 60,046 against 140 people). The GEBCO terms are not verified (data card, section 2).
 
 ![Survey sites](figures/survey_sites_overview.png)
 
@@ -114,15 +116,15 @@ All times are estimates and none has been run.
 |---|---|---|---|
 | E1 CV comparison | Q1, Q2, H1, H2 | 5 models x 3 schemes x 3 seeds, 1,376 sites, `configs/model.yaml` | 0 GPU; CPU about 12 min: 2 min 33 s for 300 synthetic sites x 1,376 / 300 = 11.7 min, assuming linear scaling (not measured on real data) |
 | E2 Intervals | H4 | conformal `rf`, quantile `hgb`, 80 % | 0 GPU; included in E1 |
-| E3 Importance | H3 (partly) | permutation, 10 repeats | 0 GPU; included in E1. Drop-group refits are not implemented |
-| E4 Grid prediction | Q3, H5 | `rf` plus conformal and area of applicability on the 14,118-cell coastal grid | 0 GPU; grid covariates are not built, so it cannot be run yet; time not estimated |
+| E3 Importance | H3 (partly) | permutation per covariate and per group, drop-group and single-group refits of `rf`, 10 repeats | 0 GPU; included in E1. Group importance adds 2 refits of `rf` per covariate group and fold (drop-group and single-group); the added time is not measured |
+| E4 Grid prediction | Q3, H5 | `rf` plus conformal and area of applicability on the 14,118-cell coastal grid | 0 GPU; runnable: grid covariates are built (`data/derived/grid_covariates.csv.gz`) and `fit_models.py --grid` was checked end to end on synthetic data only; time on real data not measured |
 | E1b Red Sea holdout | Q2, Q3 | fit on 1,347 sites outside the box, predict 29 Red Sea sites, 5 models, `--red-sea-holdout` | 0 GPU; one fit per model, CPU, under 1 min (not measured) |
 | E5 Detector | video baseline | 10 epochs, batch 4, `configs/video.yaml` | about 3 h: sequence-level split, 9,943 train images / 9.63 images/s = 1,033 s per epoch; 10 epochs = 172 min; validation 1,243 / 23.2 = 54 s per epoch, 9 min over 10 epochs; total about 181 min. Throughput was measured at 720 x 1280, so this is approximate |
 | E6 Productivity | extension | see protocol Section 14 | planned, not implemented |
 
 ## 7. Validity and limitations
 
-No results exist. The training sites are mostly Australian and only 29 are in the Red Sea, so Red Sea results are transfer or extrapolation. Covariates are coarse climatologies (0.125 degrees for SST and chlorophyll-a) not matched to survey years. The recomputed biomass differs from the source value by a factor of 0.77 at the median. Leave-region-out uses latitude quartiles; the Red Sea holdout is a separate option with 29 test sites. Block size is a provisional 100 km until the variogram range is measured. The area of applicability is implemented but not yet applied, because the grid covariates are not built. The grid mask is a depth proxy that includes non-reef seabed. The detector is trained on brackish temperate water, not reefs. Details: [docs/limitations.md](docs/limitations.md).
+No results exist. The training sites are mostly Australian and only 29 are in the Red Sea, so Red Sea results are transfer or extrapolation. Covariates are coarse climatologies (0.125 degrees for SST and chlorophyll-a) not matched to survey years. The recomputed biomass differs from the source value by a factor of 0.77 at the median. Leave-region-out uses latitude quartiles; the Red Sea holdout is a separate option with 29 test sites. Block size is a provisional 100 km until the variogram range is measured. The grid covariates are built with the site functions but have no Sentinel-2 columns, and 709 of 14,118 cells have a land GEBCO value at 0.025 degrees. The area of applicability is implemented and has not been applied to the real survey table, because no model has been fitted. The grid mask is a depth proxy that includes non-reef seabed. The detector is trained on brackish temperate water, not reefs. Details: [docs/limitations.md](docs/limitations.md).
 
 ## 8. Reproduce
 
@@ -140,7 +142,9 @@ python -m pytest -q                                                            #
 python scripts/fit_models.py --dry-run --out results/model                     # design matrix and folds, no fitting
 python scripts/fit_models.py --out results/model                               # E1 to E3
 python scripts/fit_models.py --out results/model --red-sea-holdout             # E1 and E1b (Red Sea holdout)
-python scripts/make_prediction_grid.py --elevation <elevation file> --countries <Natural Earth admin-0 zip> --out data/processed/grid.csv.gz   # E4
+python scripts/make_prediction_grid.py --elevation <elevation file> --countries <Natural Earth admin-0 zip> --out data/derived/saudi_red_sea_grid_extent.csv.gz   # grid cells
+python scripts/build_grid_covariates.py                                        # grid covariates, from the local rasters
+python scripts/fit_models.py --out results/model --grid data/derived/grid_covariates.csv.gz   # E1 to E4; writes grid_predictions.csv and run_metadata.json
 python scripts/train_detector.py --config configs/video.yaml --out-dir <output directory>   # E5; add --resume to continue from last.pt
 ```
 
@@ -150,10 +154,10 @@ More detail: [docs/reproducibility.md](docs/reproducibility.md).
 
 ```
 configs/    sites.yaml, covariates.yaml, model.yaml, video.yaml
-data/       derived tables (sites.csv, covariates.csv); raw data are git-ignored
+data/       derived tables (sites.csv, covariates.csv, grid extent and grid covariates); raw data are git-ignored
 docs/       literature review, plan, protocol, data card, methodology, model card, limitations, reproducibility
 figures/    data figures (Figures 1 to 7)
-results/    benchmarks/ (measured throughput)
+results/    benchmarks/ (measured throughput), data/ (covariate coverage summaries)
 scripts/    download, covariate, biomass-column check, fitting, grid, detector and figure entry points
 src/        surveys/, covariates/, model/, video/
 tests/      pytest suite

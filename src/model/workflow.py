@@ -10,10 +10,10 @@ import pandas as pd
 
 from .aoa import AreaOfApplicability, fold_labels, importance_weights
 from .blocks import resolve_block_km
-from .bootstrap import block_bootstrap_ci
+from .bootstrap import block_bootstrap_ci, paired_difference_table
 from .cv import SCHEMES, assign_blocks, box_holdout_split, make_splits, project_km
 from .evaluate import compare_schemes, cross_validate, regression_metrics, summarise
-from .importance import cv_permutation_importance
+from .importance import covariate_groups, cv_permutation_importance, group_importance
 from .grid import extrapolation_fraction
 from .intervals import SplitConformal, cross_validate_intervals
 from .models import MODEL_NAMES
@@ -64,18 +64,29 @@ def run_experiment(X: pd.DataFrame, y: np.ndarray, meta: pd.DataFrame, cfg: Mapp
     block_km = resolve_block_km(cfg, X, y, meta)
     boot = cfg.get("bootstrap", {})
     n_boot, ci = int(boot.get("n_boot", 0)), float(boot.get("ci", 0.95))
-    tables = {"cv": [], "intervals": [], "importance": []}
+    tables = {"cv": [], "paired": [], "intervals": [], "importance": [], "group_importance": []}
+    groups_cfg = cfg.get("importance", {}).get("groups")
     for seed in c["seeds"]:
         splits = {s: make_splits(s, lat, lon, n_splits=c["n_splits"], block_km=block_km,
                                  buffer_km=c["buffer_km"], n_regions=c["n_regions"], seed=seed)
                   for s in SCHEMES}
+        blocks = assign_blocks(lat, lon, block_km)
+        oof = {}
         for name in models:
+            store: dict = {}
             t = compare_schemes(name, X, y, splits, cfg["models"].get(name), seed,
-                                blocks=assign_blocks(lat, lon, block_km), n_boot=n_boot, ci=ci)
+                                blocks=blocks, n_boot=n_boot, ci=ci, oof_out=store)
+            oof[name] = store
             t["seed"] = seed
             t["block_km"] = block_km
             tables["cv"].append(t)
-        blocks = assign_blocks(lat, lon, block_km)
+        if n_boot > 0 and len(models) > 1:
+            for scheme in SCHEMES:
+                d = paired_difference_table(y, {m: oof[m][scheme] for m in models}, blocks,
+                                            n_boot=n_boot, ci=ci, seed=seed)
+                d.insert(0, "scheme", scheme)
+                d["seed"] = seed
+                tables["paired"].append(d)
         for method in cfg["intervals"]["methods"]:
             mp = cfg["models"].get(method.split("_", 1)[1])  # parameters of the underlying model
             r = cross_validate_intervals(method, X, y, splits["spatial_block"], cfg["intervals"]["alpha"],
@@ -88,9 +99,19 @@ def run_experiment(X: pd.DataFrame, y: np.ndarray, meta: pd.DataFrame, cfg: Mapp
                                         cfg["importance"]["n_repeats"], seed)
         imp["seed"] = seed
         tables["importance"].append(imp)
-    return {"cv": pd.concat(tables["cv"], ignore_index=True),
-            "intervals": pd.DataFrame(tables["intervals"]),
-            "importance": pd.concat(tables["importance"], ignore_index=True)}
+        if groups_cfg:
+            gi = group_importance("rf", X, y, splits["spatial_block"], covariate_groups(X.columns, groups_cfg),
+                                  cfg["models"].get("rf"), cfg["importance"]["n_repeats"], seed)
+            gi["seed"] = seed
+            tables["group_importance"].append(gi)
+    out = {"cv": pd.concat(tables["cv"], ignore_index=True),
+           "intervals": pd.DataFrame(tables["intervals"]),
+           "importance": pd.concat(tables["importance"], ignore_index=True)}
+    if tables["paired"]:
+        out["cv_paired_differences"] = pd.concat(tables["paired"], ignore_index=True)
+    if tables["group_importance"]:
+        out["group_importance"] = pd.concat(tables["group_importance"], ignore_index=True)
+    return out
 
 
 def resolve_covariate_builder() -> Callable[[pd.DataFrame], pd.DataFrame]:

@@ -48,6 +48,11 @@ intervals:
 
 importance:
   n_repeats: 10
+  groups:                     # covariate groups for grouped permutation and drop-group importance (names or fnmatch patterns)
+    ocean: ["sst_*", "chl_*"]
+    geomorphology: ["gebco_*"]
+    human_pressure: [dist_coast_km, "pop_*"]
+    habitat_s2: ["s2_*"]
 
 grid:
   resolution_deg: 0.0125

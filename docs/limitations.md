@@ -18,19 +18,22 @@ This repository contains no results. The limits below concern the data, the desi
 1. **Spatial CV measures transfer to similar clustered sites,** not map accuracy at random reef locations (Wadoux et al. 2021, `Wadoux2021_spatial`). Clustered surveys can make block CV pessimistic or optimistic depending on the target.
 2. **Block size is a placeholder** (100 km) until the variogram range is measured (`cv.block_size_from`). On the current table 23 of 180 blocks hold one site and block sizes range from 1 to 44 sites.
 3. **Hyperparameters are fixed,** with no nested tuning. Model differences below the noise of the fold splits are not interpretable.
-4. **Area of applicability** is implemented (dissimilarity index, `docs/methodology.md` section 9) and not yet applied to a grid. Its threshold depends on the cross-validation folds and on importance weights from one model, and it measures dissimilarity of covariates, not prediction error. The grid covariates are not built.
-5. **Importance** is split among correlated covariates and is not causal.
-6. **Single-column treatment of dates.** `level="site"` averages over dates, which mixes years.
-7. **Leave-region-out** uses latitude quartiles of all sites. Most folds are Australian. The separate Red Sea holdout has only 29 test sites in few blocks, so its block-bootstrap intervals are wide and approximate.
-8. **Shared coordinates.** At the rounded 0.01 degree precision, 218 locations carry more than one site identifier (up to 5). Random cross-validation places such sites in different folds, which leaks spatial information; spatial-block folds keep them together because blocks are assigned by coordinate. Dates of one site are averaged into a single row, so one site never appears in two folds. Checked from `data/derived/sites.csv`.
+4. **Area of applicability** is implemented (dissimilarity index, `docs/methodology.md` section 9) and the grid covariates exist, but it has not been applied to the real survey table, because no model has been fitted. Its threshold depends on the cross-validation folds and on importance weights from one model, and it measures dissimilarity of covariates, not prediction error.
+5. **Importance** is split among correlated covariates and is not causal. Group importance (grouped permutation, drop-group, single-group) is implemented for `rf` only. The human-pressure group (distance to coast and two population terms) is correlated with depth and coast position, so a drop-group result for it can mix pressure with geography. The habitat group is empty because the Sentinel-2 columns are not in the model.
+6. **Paired differences** are block-bootstrap intervals per seed. They describe the sampling of sites, not the variability of model fitting, and they are unreliable when blocks hold one or two sites (23 of 180 blocks hold one).
+7. **Single-column treatment of dates.** `level="site"` averages over dates, which mixes years.
+8. **Leave-region-out** uses latitude quartiles of all sites. Most folds are Australian. The separate Red Sea holdout has only 29 test sites in few blocks, so its block-bootstrap intervals are wide and approximate.
+9. **Shared coordinates.** At the rounded 0.01 degree precision, 218 locations carry more than one site identifier (up to 5). Random cross-validation places such sites in different folds, which leaks spatial information; spatial-block folds keep them together because blocks are assigned by coordinate. Dates of one site are averaged into a single row, so one site never appears in two folds. Checked from `data/derived/sites.csv`.
 
 ## Grid
 
-The reef mask is a depth and distance proxy that includes sand and seagrass and overstates reef area. No bathymetry file has been downloaded for the grid. Median predictions cannot be summed to totals. A map shows model output at sites where the model was never validated.
+The reef mask is a depth and distance proxy that includes sand and seagrass and overstates reef area. Median predictions cannot be summed to totals. A map shows model output at sites where the model was never validated.
+
+Grid covariates (`docs/data_card.md`, "Prediction grid covariates"): SST and chlorophyll-a are 0.125 degree values, so about 100 neighbouring 1.4 km cells share one value, and cells near the coast take the nearest valid cell (up to 29.9 km away for chlorophyll-a; 110 cells are more than 20 km away). GEBCO depth at 0.025 degrees is negative (land) in 709 of 14,118 cells. Population counts only Saudi Arabia, so cells near the borders miss people on the other side. Only 29 of the 1,376 training sites are in the Red Sea, and the covariate distributions differ (median population within 50 km is 60,046 for the cells and 140 for the sites), so most of the grid is extrapolation from other regions. Sentinel-2 habitat covariates are not available for the grid. Nothing has been predicted yet, so none of this has been measured against a model.
 
 ## Code
 
-Tests use synthetic data; they check that the code behaves as designed, for example that spatial folds never split a block, and say nothing about reef fish. The grid code was tested on synthetic rasters and checked on five real points only.
+The grid covariates call the site functions. The tiled distance to coast was compared with the direct call on 60 real cells (maximum difference 0.0 km). `fit_models.py --grid` was run end to end on synthetic data only. Tests use synthetic data; they check that the code behaves as designed, for example that spatial folds never split a block, and say nothing about reef fish. The grid code was tested on synthetic rasters and checked on five real points only.
 
 ## Video component
 

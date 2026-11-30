@@ -164,6 +164,8 @@ The video component is separate from the biomass model and does not provide inpu
 | 2026-11-30 | Biomass target: the recomputed `biomass_kg_ha` (class label as total length, FishBase v25.04 parameters) is the primary response. The source's own column (`rls_biomass_kg_ha`, implied length 1.0 to 1.2 times the class label) is a registered sensitivity analysis: the model comparison is repeated with it and any change in model ranking is reported. | Mismatch investigated (`docs/data_card.md`, section 5) | Before |
 | 2026-11-30 | Leave-region-out uses latitude quartiles of all sites. A Red Sea holdout (train on the other sites, test on the 29 Red Sea sites) is registered as the Q3 transfer test and is implemented (`cv.holdout.red_sea_box`, `scripts/fit_models.py --red-sea-holdout`; box 12 to 30 degrees N, 32 to 44 degrees E, which holds the 29 sites). It is a separate table and not one of the three CV schemes. | Scope | Before |
 | 2026-11-30 | Prediction grid: 14,118 cells at 0.0125 degrees, 0.5 to 30 m GEBCO depth, within 40 km of Saudi land. Grid covariates are not built. | Scope | Before |
+| 2026-12-01 | Grid covariates are built (`scripts/build_grid_covariates.py`, `data/derived/grid_covariates.csv.gz`) with the site functions: 12 columns, no Sentinel-2 columns because the models do not use them (34 of 1,376 sites). Experiment E4 can run once a model is fitted. | Needed for E4 | Before |
+| 2026-12-01 | Paired block-bootstrap differences are written to `cv_paired_differences.csv` (every model pair, every scheme and seed, 95 % intervals, `bootstrap.n_boot` draws). Grouped permutation, drop-group and single-group importance are implemented for `rf` (`group_importance.csv`, groups in `configs/model.yaml`); M3 and M4 are not both covered. `fit_models.py` writes `run_metadata.json` (configuration, git commit, data hashes, seeds, package versions, UTC time). | Closes gaps of Sections 6, 7 and 11 | Before |
 
 ## 13. Provisional thresholds
 
@@ -171,7 +173,7 @@ The following values are choices and not literature values. They are provisional
 
 | Threshold | Value | Status |
 | --- | --- | --- |
-| Minimum RMSE difference between models (H2, Section 7) | 0.05 ln-units | Provisional. With 1,376 sites in 180 blocks (23 with one site) differences can still be noisy; the block-bootstrap interval of a paired difference is implemented as a function (`block_bootstrap_difference`) but is not written to the result tables yet; until it is, a difference is reported with the spread over seeds and folds and not called significant. |
+| Minimum RMSE difference between models (H2, Section 7) | 0.05 ln-units | Provisional. With 1,376 sites in 180 blocks (23 with one site) differences can still be noisy; the block-bootstrap interval of a paired difference is written to `cv_paired_differences.csv` (one interval per seed, 1,000 draws instead of 2,000 resamples). |
 | Interval calibration tolerance | 5 percentage points | Provisional |
 | Minimum spatial block side | 10 km | Provisional; the default is 100 km until the variogram range is measured |
 | Covariate missing-value cut-off | 20 % in the protocol; 30 % in code (`min_site_coverage` 0.7) | Provisional. The code value applies; the protocol value is amended to 30 % |

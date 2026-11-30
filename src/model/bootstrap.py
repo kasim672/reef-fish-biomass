@@ -89,3 +89,20 @@ def bootstrap_table(y, preds: Mapping[str, np.ndarray], blocks, **kw) -> pd.Data
         t.insert(0, "model", name)
         parts.append(t)
     return pd.concat(parts, ignore_index=True)
+
+
+def paired_difference_table(y, preds: Mapping[str, np.ndarray], blocks, **kw) -> pd.DataFrame:
+    """`block_bootstrap_difference` for every pair of named prediction vectors (first name minus second,
+    in the order of `preds`). Columns: model_a, model_b, metric, difference, lo, hi, n_blocks, n_boot.
+    A negative rmse difference means model_a has the lower error. The same seed gives the same block draws
+    for every pair."""
+    names = list(preds)
+    parts = []
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            t = block_bootstrap_difference(y, preds[a], preds[b], blocks, **kw)
+            t.insert(0, "model_b", b)
+            t.insert(0, "model_a", a)
+            parts.append(t)
+    cols = ["model_a", "model_b", "metric", "difference", "lo", "hi", "n_blocks", "n_boot"]
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=cols)
