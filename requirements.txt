@@ -1,0 +1,23 @@
+# torch and torchvision are installed separately (CUDA wheel locally, CPU wheel in CI); see README.
+geopandas==1.2.0
+huggingface-hub==2.4.0
+matplotlib==3.11.2
+numpy==2.4.6
+pandas==3.1.0
+pillow==12.3.0
+planetary-computer==1.0.0
+pycocotools==2.0.11
+pyarrow==26.0.1
+pyogrio==0.13.0
+pyproj==3.7.2
+pystac-client==0.9.1
+pytest==9.2.0
+pyyaml==6.0.3
+rasterio==1.4.4
+requests==2.34.2
+scikit-image==0.26.0
+scikit-learn==1.9.1
+scipy==1.17.1
+shapely==2.2.0
+torchmetrics==1.9.0
+xarray==2026.9.0

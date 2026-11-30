@@ -1,0 +1,44 @@
+{
+  "train": {
+    "images": 9967,
+    "boxes_by_class": {
+      "fish": 2709,
+      "crab": 9880,
+      "starfish": 6339,
+      "jellyfish": 520,
+      "small_fish": 8655,
+      "shrimp": 415
+    },
+    "images_with_fish": 4697,
+    "max_fish_per_image": 20,
+    "mean_fish_per_image": 1.140162536370021
+  },
+  "valid": {
+    "images": 1238,
+    "boxes_by_class": {
+      "fish": 322,
+      "starfish": 791,
+      "jellyfish": 55,
+      "crab": 1189,
+      "small_fish": 1148,
+      "shrimp": 76
+    },
+    "images_with_fish": 581,
+    "max_fish_per_image": 19,
+    "mean_fish_per_image": 1.187399030694669
+  },
+  "test": {
+    "images": 1239,
+    "boxes_by_class": {
+      "fish": 321,
+      "crab": 1279,
+      "starfish": 782,
+      "shrimp": 57,
+      "small_fish": 965,
+      "jellyfish": 62
+    },
+    "images_with_fish": 568,
+    "max_fish_per_image": 19,
+    "mean_fish_per_image": 1.0379338175948345
+  }
+}

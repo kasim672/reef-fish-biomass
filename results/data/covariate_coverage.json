@@ -1,0 +1,106 @@
+{
+ "n_sites": 1376,
+ "n_red_sea_sites": 29,
+ "non_missing": {
+  "sst_mean_c": 1376,
+  "sst_sd_c": 1376,
+  "sst_seasonal_range_c": 1376,
+  "chl_mean_mg_m3": 1376,
+  "chl_sd_mg_m3": 1376,
+  "gebco_depth_m": 1376,
+  "gebco_rugosity_m": 1376,
+  "sst_cell_distance_km": 1376,
+  "chl_cell_distance_km": 1376,
+  "dist_coast_km": 1376,
+  "pop_50km": 1374,
+  "pop_gravity_100km": 1374,
+  "s2_b02": 34,
+  "s2_b03": 34,
+  "s2_b04": 34,
+  "s2_b08": 34,
+  "s2_ndwi": 34,
+  "s2_glcm_contrast_b03": 34,
+  "s2_water_fraction": 34,
+  "s2_n_scenes": 40
+ },
+ "non_missing_red_sea": {
+  "sst_mean_c": 29,
+  "sst_sd_c": 29,
+  "sst_seasonal_range_c": 29,
+  "chl_mean_mg_m3": 29,
+  "chl_sd_mg_m3": 29,
+  "gebco_depth_m": 29,
+  "gebco_rugosity_m": 29,
+  "sst_cell_distance_km": 29,
+  "chl_cell_distance_km": 29,
+  "dist_coast_km": 29,
+  "pop_50km": 29,
+  "pop_gravity_100km": 29,
+  "s2_b02": 28,
+  "s2_b03": 28,
+  "s2_b04": 28,
+  "s2_b08": 28,
+  "s2_ndwi": 28,
+  "s2_glcm_contrast_b03": 28,
+  "s2_water_fraction": 28,
+  "s2_n_scenes": 29
+ },
+ "sst_cell_distance_km": {
+  "count": 1376.0,
+  "mean": 5.11,
+  "std": 2.05,
+  "min": 0.13,
+  "25%": 3.72,
+  "50%": 5.35,
+  "75%": 6.6,
+  "max": 11.49
+ },
+ "chl_cell_distance_km": {
+  "count": 1376.0,
+  "mean": 6.56,
+  "std": 3.37,
+  "min": 0.44,
+  "25%": 4.37,
+  "50%": 6.12,
+  "75%": 8.01,
+  "max": 22.9
+ },
+ "agreement_with_per_point_values": {
+  "sst_mean_c": {
+   "n": 197,
+   "spearman": 0.994,
+   "median_abs_difference": 0.0687,
+   "median_difference_grid_minus_point": 0.0256
+  },
+  "sst_sd_c": {
+   "n": 197,
+   "spearman": 0.976,
+   "median_abs_difference": 0.0666,
+   "median_difference_grid_minus_point": 0.0274
+  },
+  "sst_seasonal_range_c": {
+   "n": 197,
+   "spearman": 0.963,
+   "median_abs_difference": 0.3054,
+   "median_difference_grid_minus_point": 0.2893
+  },
+  "chl_mean_mg_m3": {
+   "n": 197,
+   "spearman": 0.906,
+   "median_abs_difference": 0.053,
+   "median_difference_grid_minus_point": -0.0087
+  },
+  "gebco_depth_m": {
+   "n": 197,
+   "spearman": 0.604,
+   "median_abs_difference": 8.0,
+   "median_difference_grid_minus_point": 1.0
+  },
+  "gebco_rugosity_m": {
+   "n": 197,
+   "spearman": 0.965,
+   "median_abs_difference": 5.6185,
+   "median_difference_grid_minus_point": -0.1312
+  }
+ }
+}
