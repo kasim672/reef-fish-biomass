@@ -1,0 +1,66 @@
+# Covariate extraction configuration. Distances are great-circle or local azimuthal-equidistant, in km.
+erddap:
+  server: https://coastwatch.pfeg.noaa.gov/erddap
+  search_half_widths_deg: [0.05, 0.15]   # try a small box first, then a wider one if all pixels are masked
+  workers: 8
+  sst:
+    dataset: erdMH1sstdmdayR20190SQ      # MODIS Aqua monthly SST, 4 km, 2003-01 to 2021-10
+    variable: sstMasked
+    time_start: "2003-01-16T00:00:00Z"
+    time_end: "2021-10-16T00:00:00Z"
+  chl:
+    dataset: erdMH1chlamday              # MODIS Aqua monthly chlorophyll-a, 4 km, 2003-01 to 2022-03
+    variable: chlorophyll
+    time_start: "2003-01-16T00:00:00Z"
+    time_end: "2022-03-16T00:00:00Z"
+gebco:
+  dataset: GEBCO_2020                    # 15 arc-second grid served by the same ERDDAP
+  variable: elevation
+  depth_half_width_deg: 0.01
+  rugosity_half_width_deg: 0.03
+land:
+  files: [data/raw/naturalearth/ne_10m_land.zip, data/raw/naturalearth/ne_10m_minor_islands.zip]
+population:
+  dir: data/raw/worldpop
+  file_pattern: "{iso3}_ppp_2020_1km.tif"
+  radius_km: 50
+  gravity_radius_km: 100
+  country_iso3:
+    Australia: aus
+    Indonesia: idn
+    Vanuatu: vut
+    Tanzania: tza
+    New Caledonia: ncl
+    Fiji: fji
+    Republic of the Marshall Islands: mhl
+    Egypt: egy
+    Seychelles: syc
+    Saudi Arabia: sau
+    Maldives: mdv
+    Papua New Guinea: png
+    China: chn
+    Japan: jpn
+    Cambodia: khm
+    Solomon Islands: slb
+    Qatar: qat
+    Israel: isr
+    Mozambique: moz
+    East Timor: tls
+sentinel2:
+  stac_url: https://planetarycomputer.microsoft.com/api/stac/v1
+  collection: sentinel-2-l2a
+  date_range: "2019-01-01/2024-12-31"
+  max_cloud_cover: 10
+  max_items: 2
+  buffer_m: 500
+  bands: [B02, B03, B04, B08]
+  n_sites: 40             # all Red Sea sites plus a seeded random sample of other sites
+  seed: 0
+  workers: 4
+output: data/derived/covariates.csv
+units_output: data/derived/covariates_units.csv
+grids:
+  directory: data/raw/grids
+  max_cell_distance_km: 30.0     # a site on a masked cell takes the nearest valid cell within this distance
+  time_stride: 5                 # every 5th monthly composite (46 SST and 46 chlorophyll-a slices)
+  spatial_stride: 3              # 0.125 degrees for SST and chlorophyll-a; GEBCO uses stride 6 (0.025 degrees)

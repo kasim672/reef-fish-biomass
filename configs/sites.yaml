@@ -1,0 +1,23 @@
+# Survey data configuration (reef fish surveys, Reef Life Survey / ATRC via the AODN WFS service).
+source: rls_m1
+wfs_url: https://geoserver-portal.aodn.org.au/geoserver/ows
+layers:
+  fish: imos:ep_m1_public_data
+  survey_list: imos:ep_survey_list_public_data
+# Download window (WGS84): tropical Indo-Pacific including the Red Sea.
+bbox: {lon_min: 32.0, lat_min: -25.0, lon_max: 180.0, lat_max: 30.0}
+red_sea_bbox: {lon_min: 32.0, lat_min: 12.0, lon_max: 44.0, lat_max: 30.0}
+raw_files:
+  survey_list: data/raw/rls/survey_list.csv
+  fish: data/raw/rls/m1_indopacific.csv
+  length_weight: data/raw/fishbase/length_weight.csv
+fishbase:
+  repo: cboettig/fishbase
+  version: v25.04
+  tables: [estimate, species]
+# Method 1 transect geometry: two blocks per transect, each 50 m x 5 m.
+transect:
+  blocks_per_transect: 2
+  block_area_m2: 250.0
+max_depth_m: 30.0
+output: data/derived/sites.csv

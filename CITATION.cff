@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Reef fish biomass upscaling: survey-based biomass, gridded covariates and spatially validated models"
+type: software
+authors:
+  - family-names: Ghanchi
+    given-names: Kasim
+repository-code: "https://github.com/kasim672/reef-fish-biomass-upscaling"
+license: MIT
+version: "0.1.0"
+date-released: "2026-11-30"
+abstract: >-
+  Code, protocol and documentation for predicting reef fish biomass at survey
+  sites from satellite-derived and gridded covariates, comparing random and
+  spatial cross-validation, and producing prediction intervals for a Red Sea
+  coastal grid. No experiments have been run, so the repository contains no results.
+keywords:
+  - reef fish
+  - biomass
+  - spatial cross-validation
+  - conformal prediction
+  - Red Sea

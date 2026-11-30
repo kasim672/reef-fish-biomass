@@ -1,0 +1,49 @@
+# environments and caches
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.cache/
+# data and large artefacts stay on the local disk
+data/raw/
+data/processed/
+data/cache/
+data/external/
+features/
+checkpoints/
+outputs/
+runs/
+wandb/
+*.ckpt
+*.pt
+*.pth
+*.safetensors
+*.bin
+*.onnx
+*.npz
+*.npy
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.tif
+*.tiff
+*.nc
+*.mp4
+*.avi
+*.mov
+*.h5
+*.hdf5
+*.parquet
+# secrets and private notes
+.env
+*.key
+PRIVATE.md
+# process notes, weights, vendored code, logs
+weights/
+vendor/
+third_party/
+*.log
+*.part
+.DS_Store

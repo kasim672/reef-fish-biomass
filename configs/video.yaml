@@ -1,0 +1,28 @@
+# Settings for src/video and scripts/train_detector.py.
+dataset:
+  name: brackish
+  root: data/raw/brackish        # parquet shards: data/{train,valid,test}-*.parquet
+  fish_only: true                # 'fish' and 'small_fish' merged to one class
+  split_by: sequence             # sequence: whole video sequences per split (default); frame: shards as supplied, which share sequences between splits
+  split_seed: 0                  # seed of the sequence-level split
+weights:
+  coco: data/raw/weights/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth
+model:
+  num_classes: 2                 # background + fish
+  min_size: 640
+  max_size: 1138
+  trainable_backbone_layers: 3
+train:
+  epochs: 10
+  batch_size: 4
+  lr: 0.005
+  momentum: 0.9
+  weight_decay: 0.0005
+  seed: 0
+  num_workers: 2
+  amp: true
+  checkpoint_every: 500          # steps between last.pt saves (about 3.5 min at 9.63 images/s with batch 4)
+  out_dir: outputs/video
+eval:
+  score_thresh: 0.5
+  nms_iou: 0.5

@@ -1,0 +1,57 @@
+# Settings for src/model and scripts/fit_models.py.
+# Target is log(biomass_kg_ha + target_offset). Biomass must be > 0 when target_offset is 0.
+target:
+  column: biomass_kg_ha
+  offset: 0.0
+
+covariates:
+  use_coordinates: false      # add lat/lon (projected km) as predictors; off by default so the
+                              # model has to transfer through covariates alone
+  exclude: [lat, lon, survey_date, depth_m_survey, sst_cell_distance_km, chl_cell_distance_km]   # the last two are extraction diagnostics
+  min_site_coverage: 0.7      # drop covariate columns with more missing values than 1 - this
+
+cv:
+  n_splits: 5
+  block_km: 100.0             # side of a square spatial block; provisional until the autocorrelation range is measured
+  block_size_from: fixed      # fixed | variogram_response | variogram_residual (see src/model/blocks.py)
+  variogram:                  # used only when block_size_from is a variogram mode
+    n_bins: 15
+    max_km: 500.0             # largest lag; the fitted range must be below the largest lag
+    factor: 1.0               # block side = factor x fitted range
+    min_block_km: 10.0
+    max_block_km: 1000.0
+  buffer_km: 0.0              # training sites closer than this to a test site are dropped
+  n_regions: 4                # latitude bands used for leave-one-region-out when no region column
+  seeds: [0, 1, 2]
+
+models:
+  glm_lognormal: {alpha: 1.0}
+  glm_gamma: {alpha: 1.0}
+  spline_glm: {n_knots: 5, degree: 3, alpha: 1.0}   # additive spline model, a GAM stand-in
+  hgb: {learning_rate: 0.05, max_iter: 300, max_depth: 4, min_samples_leaf: 10, l2_regularization: 1.0}
+  rf: {n_estimators: 500, min_samples_leaf: 3, max_features: 0.5, n_jobs: 2}
+
+holdout:
+  red_sea_box: {lat_min: 12.0, lat_max: 30.0, lon_min: 32.0, lon_max: 44.0}   # same box as red_sea_bbox in configs/sites.yaml
+
+bootstrap:
+  n_boot: 1000                # block-bootstrap replicates for metric intervals
+  ci: 0.95
+
+aoa:
+  enabled: true               # flag grid cells outside the area of applicability (Meyer and Pebesma 2021)
+
+intervals:
+  alpha: 0.2                  # nominal 80 % intervals
+  methods: [conformal_rf, quantile_hgb]
+  calib_frac: 0.25
+
+importance:
+  n_repeats: 10
+
+grid:
+  resolution_deg: 0.0125
+  min_depth_m: 0.5
+  max_depth_m: 30.0
+  max_distance_to_land_km: 40.0
+  country_iso_a3: SAU

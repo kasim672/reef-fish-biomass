@@ -1,0 +1,21 @@
+covariate,unit,description
+sst_mean_c,degree_C,"MODIS Aqua monthly SST (erdMH1sstdmdayR20190SQ), 4 km sub-sampled to 0.125 degrees, every 5th month 2003-2021 (46 composites), mean"
+sst_sd_c,degree_C,standard deviation of the sampled monthly SST composites (includes the seasonal cycle)
+sst_seasonal_range_c,degree_C,max minus min of the calendar-month mean SST over the sampled composites
+chl_mean_mg_m3,mg m-3,"MODIS Aqua monthly chlorophyll-a (erdMH1chlamday), 4 km sub-sampled to 0.125 degrees, every 5th month 2003-2022 (46 composites), mean"
+chl_sd_mg_m3,mg m-3,standard deviation of the sampled monthly chlorophyll-a composites
+gebco_depth_m,"m, positive down","GEBCO_2020 sub-sampled to 0.025 degrees (every 6th 15 arc-second cell), value of the nearest cell; negative where the cell is land"
+gebco_rugosity_m,m,"GEBCO_2020 at 0.025 degrees, standard deviation of elevation in the 3 x 3 cell window around the site"
+dist_coast_km,km,"Natural Earth 10 m land and minor islands, local azimuthal equidistant"
+pop_50km,people,"WorldPop 2020 1 km, sum within 50 km (same country only)"
+pop_gravity_100km,people km-2,"WorldPop 2020 1 km, sum of pop / max(d, 1 km)^2 within 100 km (same country only)"
+sst_cell_distance_km,km,distance from the site to the grid cell used for SST (nearest cell with valid data)
+chl_cell_distance_km,km,distance from the site to the grid cell used for chlorophyll-a
+s2_b02,reflectance,"Sentinel-2 L2A blue, median of valid water pixels"
+s2_b03,reflectance,"Sentinel-2 L2A green, median of valid water pixels"
+s2_b04,reflectance,"Sentinel-2 L2A red, median of valid water pixels"
+s2_b08,reflectance,"Sentinel-2 L2A near infrared, median of valid water pixels"
+s2_ndwi,"index, -1 to 1","(B03 - B08) / (B03 + B08), median over water pixels"
+s2_glcm_contrast_b03,unitless,"grey-level co-occurrence contrast of the green band, 16 levels"
+s2_water_fraction,fraction,valid water pixels over valid pixels in the box
+s2_n_scenes,count,number of scenes with usable pixels

@@ -1,0 +1,19 @@
+{
+  "model": "fasterrcnn_resnet50_fpn_v2",
+  "device": "NVIDIA GeForce RTX 4060",
+  "image_size": [
+    720,
+    1280
+  ],
+  "batch_size": 4,
+  "inference_steps": 10,
+  "train_steps": 14,
+  "warmup_steps_each": 2,
+  "input": "random tensors",
+  "amp": true,
+  "inference_images_per_s": 23.198355968719284,
+  "inference_peak_mem_gb": 1.386761728,
+  "train_images_per_s": 9.626273299056729,
+  "train_peak_mem_gb": 4.275561472,
+  "note": "random-initialised weights, random images; timing only"
+}

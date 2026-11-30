@@ -1,0 +1,23 @@
+........................................................................ [ 67%]
+...................................                                      [100%]
+=============================== warnings summary ===============================
+tests/test_covariates.py::test_population_stats_synthetic_raster
+tests/test_model.py::test_grid_keeps_shallow_cells_nearest_saudi_land
+tests/test_model.py::test_grid_rejects_bad_depth_range
+tests/test_model.py::test_grid_unknown_country_raises
+tests/test_model.py::test_build_prediction_table_chunks_and_validates
+  <venv>/lib/python3.11/site-packages/rasterio/transform.py:178: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    return Affine.translation(west, north) * Affine.scale(xsize, -ysize)
+
+tests/test_covariates.py::test_population_stats_synthetic_raster
+tests/test_covariates.py::test_population_stats_synthetic_raster
+  <venv>/lib/python3.11/site-packages/rasterio/windows.py:360: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    x, y = transform * (window.col_off or 0.0, window.row_off or 0.0)
+
+tests/test_covariates.py::test_population_stats_synthetic_raster
+tests/test_covariates.py::test_population_stats_synthetic_raster
+  <venv>/lib/python3.11/site-packages/rasterio/windows.py:361: PendingDeprecationWarning: Use `@` matmul instead of `*` mul operator for matrix multiplication
+    return Affine.translation(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+107 passed, 9 warnings in 97.64s (0:01:37)

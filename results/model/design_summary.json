@@ -1,0 +1,215 @@
+{
+ "n_sites": 1376,
+ "n_covariates": 10,
+ "covariates": [
+  "sst_mean_c",
+  "sst_sd_c",
+  "sst_seasonal_range_c",
+  "chl_mean_mg_m3",
+  "chl_sd_mg_m3",
+  "gebco_depth_m",
+  "gebco_rugosity_m",
+  "dist_coast_km",
+  "pop_50km",
+  "pop_gravity_100km"
+ ],
+ "missing_values_in_X": 4,
+ "y_log_mean": 6.656552196048527,
+ "y_log_sd": 0.9652809292472743,
+ "block_km": 100.0,
+ "n_blocks": 180,
+ "sites_per_block": {
+  "min": 1,
+  "median": 5.0,
+  "max": 44
+ },
+ "blocks_with_one_site": 23,
+ "folds": {
+  "random_seed0": [
+   {
+    "train": 1100,
+    "test": 276
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   }
+  ],
+  "spatial_block_seed0": [
+   {
+    "train": 1100,
+    "test": 276
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   }
+  ],
+  "leave_region_out_seed0": [
+   {
+    "train": 1033,
+    "test": 343
+   },
+   {
+    "train": 1031,
+    "test": 345
+   },
+   {
+    "train": 1033,
+    "test": 343
+   },
+   {
+    "train": 1031,
+    "test": 345
+   }
+  ],
+  "random_seed1": [
+   {
+    "train": 1100,
+    "test": 276
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   }
+  ],
+  "spatial_block_seed1": [
+   {
+    "train": 1100,
+    "test": 276
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   }
+  ],
+  "leave_region_out_seed1": [
+   {
+    "train": 1033,
+    "test": 343
+   },
+   {
+    "train": 1031,
+    "test": 345
+   },
+   {
+    "train": 1033,
+    "test": 343
+   },
+   {
+    "train": 1031,
+    "test": 345
+   }
+  ],
+  "random_seed2": [
+   {
+    "train": 1100,
+    "test": 276
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   }
+  ],
+  "spatial_block_seed2": [
+   {
+    "train": 1100,
+    "test": 276
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   },
+   {
+    "train": 1101,
+    "test": 275
+   }
+  ],
+  "leave_region_out_seed2": [
+   {
+    "train": 1033,
+    "test": 343
+   },
+   {
+    "train": 1031,
+    "test": 345
+   },
+   {
+    "train": 1033,
+    "test": 343
+   },
+   {
+    "train": 1031,
+    "test": 345
+   }
+  ]
+ }
+}
