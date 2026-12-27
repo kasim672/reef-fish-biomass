@@ -1,6 +1,6 @@
 # Experimental protocol (pre-registration)
 
-Status: written before any model was fitted. The sections below were written before the site table was downloaded. On 2026-11-30 the site and covariate tables were built (no model fitted); the resulting changes are in the deviation log (Section 12), and no model has been trained. Any change after the first model fit is recorded in the deviation log at the end of this file with its date and reason.
+Status: written before any model was fitted; a dated results note for the biomass models is in Section 15. The sections below were written before the site table was downloaded. On 2026-11-30 the site and covariate tables were built (no model fitted); the resulting changes are in the deviation log (Section 12), and no model has been trained. Any change after the first model fit is recorded in the deviation log at the end of this file with its date and reason.
 
 Repository version at registration: Frozen at git tag protocol-v1 (the first commit of this repository).
 
@@ -195,3 +195,21 @@ Planned work, to be registered in more detail before any fit:
 5. Risks: growth parameters for many Red Sea species are imputed from related species; the transect method misses small and cryptic fish, which contribute much of the production on reefs; the maps would inherit the biomass map limits.
 
 No productivity code, data or result exists in this repository.
+
+## 15. Results note: biomass models (2026-12-28)
+
+Step A of `scripts/run_all_experiments.sh` ran on 2026-12-28 from git commit `34beeda` (clean tree), after the last deviation-log entry above and before any result was read. It took 6 min 35 s on CPU (log timestamps 01:55:55 to 02:02:30). Summary tables: `results/summary_models/` (made by `scripts/summarise_models.py`); run tables: `results/e1_e4/`.
+
+Check against the protocol. Done as registered: 1,376 sites and 10 covariates; models `glm_lognormal`, `glm_gamma`, `spline_glm`, `hgb`, `rf`; random, spatial-block (100 km, 180 blocks, 5 folds) and leave-region-out (latitude quartiles) schemes; Red Sea holdout (1,347 training and 29 test sites, 9 blocks); split-conformal and quantile intervals at 80 %; grouped permutation, drop-group and single-group importance for `rf`; area of applicability on the 14,118-cell grid. Differing from the protocol text, all already in the deviation log: 3 seeds instead of 10; no M0 or M0b; `spline_glm` instead of a penalised GAM; no nested tuning; no habitat (G3) covariates; no PI-c; 1,000 bootstrap draws instead of 2,000; intervals per seed, not pooled; only the 80 % interval level was run (the 90 % level of Section 6 was not); group importance for `rf` only. The block-bootstrap intervals below are the per-seed intervals averaged over seeds.
+
+Decisions (rule quoted from Sections 1 and 7):
+
+- H1, "Out-of-fold RMSE on log biomass under spatial block cross-validation is larger than under random k-fold cross-validation for every model": not supported. Spatial minus random RMSE: `rf` +0.087, `hgb` +0.102, `glm_lognormal` +0.035, `spline_glm` +0.285 (higher in all 3 seeds); `glm_gamma` -0.001 (SD over seeds 0.007; higher in 1 of 3 seeds). No paired block-bootstrap interval exists for this difference because out-of-fold predictions were not saved.
+- H2, "A tree-based model has lower spatial-CV RMSE than the generalised linear baseline by at least 0.05 ln-units" with the Section 7 rule (mean difference at least 0.05 and the 95 % block-bootstrap interval excludes 0): supported for `rf`. `glm_lognormal` minus `rf` = 0.063 (0.017 to 0.119), the interval excludes 0 in all 3 seeds. Not met for `hgb`: 0.037 (-0.014 to 0.090). `rf` passes the 0.05 threshold by 0.013 ln-units on the mean; the seed 0 difference is 0.048, below the threshold (seeds 1 and 2: 0.073 and 0.068).
+- H3, "Human-pressure and accessibility covariates (G1) contribute more to spatial-CV skill than the satellite habitat group (G3)": not testable, because G3 is not in the models. Exploratory, not decisive: grouped permutation ranks human pressure first (0.109 against 0.058 for ocean), drop-group ranks ocean first (0.034 against 0.021), single-group ranks geomorphology first (0.096).
+- H4, "Nominal 80 % prediction intervals from an unadjusted quantile model cover fewer than 75 % ... and block-calibrated split-conformal intervals cover between 75 % and 85 %": supported. Quantile `hgb`: 66.9 % (seed range 66.1 to 67.9). Conformal `rf`: 79.7 % (76.2 to 82.8). By the tolerance rule (within 5 points of nominal) conformal is adequately calibrated and quantile boosting is not.
+- H5, "A non-trivial share of Red Sea grid cells lies outside the area of applicability": supported, with the caveat that "non-trivial" has no numeric threshold. 1,765 of 14,118 cells (12.5 %) are outside. The model was trained on all 1,376 sites, including the 29 Red Sea sites, so this is not the fallback case of Section 3.
+
+Q2 (transfer): spatial-CV skill is low. `rf` has RMSE 0.898 (0.842 to 0.958) and R2 0.134 (0.048 to 0.207), against 0.810 and 0.295 under random folds. `glm_lognormal` has R2 0.009 (-0.067 to 0.073). On the Red Sea holdout all five models have negative R2 and wide intervals (for example `rf`: RMSE 0.903, 0.399 to 1.176).
+
+The conformal interval is the same width (2.16 ln-units) in every grid cell. No total biomass was computed.

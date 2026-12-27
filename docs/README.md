@@ -9,4 +9,5 @@
 - [reproducibility.md](reproducibility.md): environment, commands, seeds, expected outputs and the per-run metadata file.
 - [literature_review.md](literature_review.md): scoping review and verification status of references.
 - [references.bib](references.bib): bibliography (51 entries).
+- Results: summary tables are in `../results/summary_models/` (see methodology.md section 9a and the README results section), figures in `../figures/results/`; the protocol results note is Section 15 of [experimental_protocol.md](experimental_protocol.md).
 - [test_output.txt](test_output.txt): output of the last test run.

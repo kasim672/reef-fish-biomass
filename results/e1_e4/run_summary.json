@@ -1,0 +1,32 @@
+{
+  "git_commit": "34beeda8f5446e52148f0fcedacef8d6dfffe86c",
+  "git_dirty": false,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_sites": 1376,
+  "block_km": 100.0,
+  "block_size_from": "fixed",
+  "covariates": [
+    "sst_mean_c",
+    "sst_sd_c",
+    "sst_seasonal_range_c",
+    "chl_mean_mg_m3",
+    "chl_sd_mg_m3",
+    "gebco_depth_m",
+    "gebco_rugosity_m",
+    "dist_coast_km",
+    "pop_50km",
+    "pop_gravity_100km"
+  ],
+  "models": [
+    "glm_lognormal",
+    "glm_gamma",
+    "spline_glm",
+    "hgb",
+    "rf"
+  ],
+  "date_utc": "2026-12-27T20:32:29+00:00"
+}

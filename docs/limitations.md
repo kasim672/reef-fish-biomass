@@ -1,6 +1,6 @@
 # Validity and limitations
 
-This repository contains no results. The limits below concern the data, the design and the code.
+Results exist for the biomass models (README Section 7); the detector is training and has none. The limits below concern the data, the design, the code and, where noted, the results.
 
 ## Data
 
@@ -18,7 +18,7 @@ This repository contains no results. The limits below concern the data, the desi
 1. **Spatial CV measures transfer to similar clustered sites,** not map accuracy at random reef locations (Wadoux et al. 2021, `Wadoux2021_spatial`). Clustered surveys can make block CV pessimistic or optimistic depending on the target.
 2. **Block size is a placeholder** (100 km) until the variogram range is measured (`cv.block_size_from`). On the current table 23 of 180 blocks hold one site and block sizes range from 1 to 44 sites.
 3. **Hyperparameters are fixed,** with no nested tuning. Model differences below the noise of the fold splits are not interpretable.
-4. **Area of applicability** is implemented (dissimilarity index, `docs/methodology.md` section 9) and the grid covariates exist, but it has not been applied to the real survey table, because no model has been fitted. Its threshold depends on the cross-validation folds and on importance weights from one model, and it measures dissimilarity of covariates, not prediction error.
+4. **Area of applicability** (dissimilarity index, `docs/methodology.md` section 9) was applied to the grid with the model trained on all sites: 12.5 % of 14,118 cells are outside (threshold 0.221). Its threshold depends on the cross-validation folds and on importance weights from one model, and it measures dissimilarity of covariates, not prediction error.
 5. **Importance** is split among correlated covariates and is not causal. Group importance (grouped permutation, drop-group, single-group) is implemented for `rf` only. The human-pressure group (distance to coast and two population terms) is correlated with depth and coast position, so a drop-group result for it can mix pressure with geography. The habitat group is empty because the Sentinel-2 columns are not in the model.
 6. **Paired differences** are block-bootstrap intervals per seed. They describe the sampling of sites, not the variability of model fitting, and they are unreliable when blocks hold one or two sites (23 of 180 blocks hold one).
 7. **Single-column treatment of dates.** `level="site"` averages over dates, which mixes years.
@@ -29,16 +29,26 @@ This repository contains no results. The limits below concern the data, the desi
 
 The reef mask is a depth and distance proxy that includes sand and seagrass and overstates reef area. Median predictions cannot be summed to totals. A map shows model output at sites where the model was never validated.
 
-Grid covariates (`docs/data_card.md`, "Prediction grid covariates"): SST and chlorophyll-a are 0.125 degree values, so about 100 neighbouring 1.4 km cells share one value, and cells near the coast take the nearest valid cell (up to 29.9 km away for chlorophyll-a; 110 cells are more than 20 km away). GEBCO depth at 0.025 degrees is negative (land) in 709 of 14,118 cells. Population counts only Saudi Arabia, so cells near the borders miss people on the other side. Only 29 of the 1,376 training sites are in the Red Sea, and the covariate distributions differ (median population within 50 km is 60,046 for the cells and 140 for the sites), so most of the grid is extrapolation from other regions. Sentinel-2 habitat covariates are not available for the grid. Nothing has been predicted yet, so none of this has been measured against a model.
+Grid covariates (`docs/data_card.md`, "Prediction grid covariates"): SST and chlorophyll-a are 0.125 degree values, so about 100 neighbouring 1.4 km cells share one value, and cells near the coast take the nearest valid cell (up to 29.9 km away for chlorophyll-a; 110 cells are more than 20 km away). GEBCO depth at 0.025 degrees is negative (land) in 709 of 14,118 cells. Population counts only Saudi Arabia, so cells near the borders miss people on the other side. Only 29 of the 1,376 training sites are in the Red Sea, and the covariate distributions differ (median population within 50 km is 60,046 for the cells and 140 for the sites), so most of the grid is extrapolation from other regions. Sentinel-2 habitat covariates are not available for the grid. The grid has now been predicted with `rf`. Of the cells outside the area of applicability, 983 lie south of 19 N (mostly the far south-east), 761 lie between 21 and 23 N and 14 lie between 23 and 25 N. Skill under spatial cross-validation is low (R2 0.134), so the map has little validated skill, and the conformal interval has one width for all cells and does not show where predictions are less reliable.
 
 ## Code
 
-The grid covariates call the site functions. The tiled distance to coast was compared with the direct call on 60 real cells (maximum difference 0.0 km). `fit_models.py --grid` was run end to end on synthetic data only. Tests use synthetic data; they check that the code behaves as designed, for example that spatial folds never split a block, and say nothing about reef fish. The grid code was tested on synthetic rasters and checked on five real points only.
+The grid covariates call the site functions. The tiled distance to coast was compared with the direct call on 60 real cells (maximum difference 0.0 km). `fit_models.py --grid` was run end to end on synthetic data and then on the real table. Tests use synthetic data; they check that the code behaves as designed, for example that spatial folds never split a block, and say nothing about reef fish. The grid code was tested on synthetic rasters and checked on five real points only.
 
 ## Video component
 
-The detector is trained and tested on a brackish temperate-water dataset (Brackish, Danish strait, fixed cameras), not on coral reef video, so its scores say nothing about reef counts. The supplied train, validation and test splits are not separated by sequence: every one of the 88 to 89 video sequences in each split also occurs in the training split (checked on the file names), so scores on the supplied splits are inflated by near-duplicate frames. `dataset.split_by: sequence` in `configs/video.yaml` (the default) assigns whole sequences to splits. Count error per image differs from MaxN per clip. The `fish` class merges `fish` and `small_fish`. No detector has been trained.
+The detector is trained and tested on a brackish temperate-water dataset (Brackish, Danish strait, fixed cameras), not on coral reef video, so its scores say nothing about reef counts. The supplied train, validation and test splits are not separated by sequence: every one of the 88 to 89 video sequences in each split also occurs in the training split (checked on the file names), so scores on the supplied splits are inflated by near-duplicate frames. `dataset.split_by: sequence` in `configs/video.yaml` (the default) assigns whole sequences to splits. Count error per image differs from MaxN per clip. The `fish` class merges `fish` and `small_fish`. The detector is training; no result exists yet.
 
 ## Productivity
 
 Standing biomass is not productivity. Biomass and productivity can respond differently to exploitation (Morais et al. 2020, `Morais2020_human`). Any conclusion about reef fisheries needs the planned extension.
+
+## Results
+
+1. **Low skill.** Under spatial block cross-validation the best model has R2 0.134 (0.048 to 0.207) and the ridge baseline 0.009 (-0.067 to 0.073). Differences between models are small relative to their intervals except between `rf` and the linear models.
+2. **Reduced protocol.** 3 seeds instead of 10, no nested tuning, no M0 or M0b baselines, `spline_glm` in place of a penalised GAM, no habitat covariates, only the 80 % interval level. Hypothesis H3 could not be tested.
+3. **Intervals of metrics.** The block-bootstrap intervals are per seed and averaged over 3 seeds; they describe site sampling, not model-fitting variation. Out-of-fold predictions were not saved, so scheme differences have no paired interval and H1 is decided on seed-level differences.
+4. **Unstable models.** `spline_glm` has seed-to-seed RMSE of 1.00, 0.99 and 1.52 under spatial folds, and `glm_lognormal` and `spline_glm` have RMSE above 1.7 in leave-region-out. These are signs of extrapolation by linear and spline terms.
+5. **Red Sea holdout.** 29 sites in 9 blocks; all five models have negative R2 and intervals that span about 0.8 ln-units in RMSE. It does not rank the models.
+6. **Group importance** is from `rf` only; the three methods disagree on the order of groups.
+7. **Grid model.** The grid model was trained on all sites, including the 29 Red Sea sites, so the area-of-applicability share is not an extrapolation share from non-Red Sea sites alone.

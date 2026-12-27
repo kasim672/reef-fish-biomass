@@ -1,0 +1,18 @@
+{
+  "n_cells": 14118,
+  "n_inside": 12353,
+  "n_outside": 1765,
+  "share_inside": 0.874982292109364,
+  "share_outside": 0.12501770789063604,
+  "n_missing_dissimilarity_index": 0,
+  "dissimilarity_index_median_inside": 0.08894809977582852,
+  "dissimilarity_index_median_outside": 0.30790943738168447,
+  "interval_width_ln_mean": 2.1617218882643607,
+  "interval_width_ln_mean_inside": 2.161721888264361,
+  "pred_median_kg_ha_p05_p50_p95_inside": [
+    378.9936747307269,
+    774.7335323629122,
+    1278.8444507475147
+  ],
+  "note": "medians per cell; no total biomass is computed"
+}

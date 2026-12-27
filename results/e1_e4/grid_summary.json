@@ -1,0 +1,19 @@
+{
+  "n_cells": 14118,
+  "n_inside_aoa": 12353,
+  "share_inside_aoa": 0.874982292109364,
+  "share_outside_aoa": 0.12501770789063604,
+  "n_missing_dissimilarity_index": 0,
+  "pred_median_kg_ha_quantiles_all_cells": {
+    "0.05": 315.73391639521293,
+    "0.5": 712.3317337289981,
+    "0.95": 1269.0793808727865
+  },
+  "interval_width_log_mean": 2.1617218882643607,
+  "note": "predicted medians only; no total biomass is computed (no bias correction is implemented)",
+  "pred_median_kg_ha_quantiles_inside_aoa": {
+    "0.05": 378.9936747307269,
+    "0.5": 774.7335323629122,
+    "0.95": 1278.8444507475147
+  }
+}

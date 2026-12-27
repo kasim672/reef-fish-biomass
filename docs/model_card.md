@@ -1,6 +1,6 @@
 # Model card
 
-Status: no model has been fitted on real survey data. The models below are implemented and tested on synthetic data only. This card describes intended use and known limits, and has no performance figures.
+Status (2026-12-28): the biomass models were fitted and cross-validated on the survey table; performance figures are in the README (Section 7) and `results/summary_models/`. Spatial-CV skill is low (best R2 0.134). The detector is training and has no figures. This card describes intended use and known limits.
 
 ## Statistical models
 
