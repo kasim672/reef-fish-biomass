@@ -193,6 +193,7 @@ python scripts/make_prediction_grid.py --elevation <elevation file> --countries 
 python scripts/build_grid_covariates.py                                        # grid covariates, from the local rasters
 python scripts/fit_models.py --out results/model --grid data/derived/grid_covariates.csv.gz   # E1 to E4; writes grid_predictions.csv and run_metadata.json
 python scripts/train_detector.py --config configs/video.yaml --out-dir <output directory>   # E5; add --resume to continue from last.pt
+bash scripts/run_all_experiments.sh                                             # all of the above in order; restartable; SMOKE=1 for a tiny test run
 ```
 
 More detail: [docs/reproducibility.md](docs/reproducibility.md).

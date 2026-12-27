@@ -19,7 +19,7 @@ train:
   momentum: 0.9
   weight_decay: 0.0005
   seed: 0
-  num_workers: 2
+  num_workers: 4
   amp: true
   checkpoint_every: 500          # steps between last.pt saves (about 3.5 min at 9.63 images/s with batch 4)
   out_dir: outputs/video

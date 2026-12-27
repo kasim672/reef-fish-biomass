@@ -36,6 +36,26 @@ def epoch_batches(n: int, batch_size: int, seed: int, epoch: int) -> list[list[i
     return [perm[i:i + batch_size] for i in range(0, n, batch_size)]
 
 
+def worker_init_fn(worker_id: int) -> None:
+    """Seed the Python and NumPy generators of a DataLoader worker from its torch seed.
+
+    The torch seed of a worker is base_seed + worker_id, and base_seed comes from the loader's generator
+    (see `make_loader`), so it is fixed by (seed, epoch). The current datasets draw no random numbers, so this
+    only protects against a later random transform; such a transform should be a pure function of
+    (seed, epoch, index) and not rely on worker state.
+    """
+    s = torch.initial_seed() % 2**32
+    random.seed(s)
+    np.random.seed(s)
+
+
+def make_loader(ds, batches: list[list[int]], num_workers: int, seed: int, epoch: int) -> DataLoader:
+    """DataLoader over explicit batches of indices. The batches and the worker seeds depend only on (seed, epoch)."""
+    g = torch.Generator().manual_seed(seed * 100003 + epoch + 7919)
+    return DataLoader(ds, batch_sampler=batches, num_workers=num_workers, collate_fn=collate,
+                      worker_init_fn=worker_init_fn, generator=g)
+
+
 def _step(model, images, targets, optimizer, device, scaler, step) -> float:
     images = [im.to(device) for im in images]
     tg = [{"boxes": t["boxes"].to(device), "labels": t["labels"].to(device)} for t in targets]
@@ -104,7 +124,7 @@ def fit(model, train_ds, val_loader, optimizer, scheduler, device, out: Path, *,
         start = pos["step"] if epoch == pos["epoch"] else 0
         loss_sum = pos["epoch_loss_sum"] if epoch == pos["epoch"] else 0.0
         loss_n = pos["epoch_loss_n"] if epoch == pos["epoch"] else 0
-        loader = DataLoader(train_ds, batch_sampler=batches[start:], num_workers=num_workers, collate_fn=collate)
+        loader = make_loader(train_ds, batches[start:], num_workers, seed, epoch)
         model.train()
         for k, (images, targets) in enumerate(loader, start=start):
             loss_sum += _step(model, images, targets, optimizer, device, scaler, k); loss_n += 1
@@ -133,8 +153,11 @@ def run(config_path: str | Path, out_dir: str | Path | None = None, max_steps: i
     out = Path(out_dir or t["out_dir"])
     kw = {"root": d["root"], "fish_only": d["fish_only"], "split_by": d.get("split_by", "frame"),
           "split_seed": d.get("split_seed", 0)}
-    train_ds, val_ds = get_dataset(d["name"], split="train", **kw), get_dataset(d["name"], split="valid", **kw)
-    vl = DataLoader(val_ds, batch_size=t["batch_size"], num_workers=min(t["num_workers"], 2), collate_fn=collate)
+    train_ds = get_dataset(d["name"], split="train", **kw)
+    # smoke tests (max_steps set) validate on 8 images only; a full run validates on the whole split
+    val_ds = get_dataset(d["name"], split="valid", **kw, max_items=8 if max_steps is not None else None)
+    vl = DataLoader(val_ds, batch_size=t["batch_size"], num_workers=t["num_workers"], collate_fn=collate,
+                    worker_init_fn=worker_init_fn, generator=torch.Generator().manual_seed(t["seed"]))
     model = build_detector(m["num_classes"], cfg["weights"]["coco"], m["min_size"], m["max_size"]).to(device)
     freeze_backbone(model, m["trainable_backbone_layers"])
     params = [p for p in model.parameters() if p.requires_grad]
@@ -144,7 +167,7 @@ def run(config_path: str | Path, out_dir: str | Path | None = None, max_steps: i
     every = t.get("checkpoint_every", 0) if checkpoint_every is None else checkpoint_every
     res = fit(model, train_ds, vl, opt, sched, device, out, epochs=t["epochs"], batch_size=t["batch_size"],
               seed=t["seed"], scaler=scaler, score_thresh=cfg["eval"]["score_thresh"], checkpoint_every=every,
-              resume=resume, max_steps_per_epoch=max_steps, num_workers=min(t["num_workers"], 2))
+              resume=resume, max_steps_per_epoch=max_steps, num_workers=t["num_workers"])
     return {"best_val_map50": res["best_val_map50"], "epochs": res["epochs"]}
 
 
