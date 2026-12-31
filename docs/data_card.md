@@ -149,6 +149,6 @@ The source supplies a per-record biomass in grams. Site-level ratio recomputed /
 
 **Detector weights:** torchvision Faster R-CNN ResNet-50 FPN v2 COCO weights (`fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth`, 0.18 GB, BSD-3-Clause per torchvision), downloaded from `download.pytorch.org` with `scripts/download_video_data.py`, which checks the size (175,221,657 bytes) and the SHA-256 checksum.
 
-## 7. Deferred downloads
+## 7. Optional downloads
 
-- DeepFish video dataset: 7.6 GB archive, not downloaded because of its size. It is not required by any script in this repository. To use it, obtain the archive from the dataset authors or from the Hugging Face mirror cited as `DeepFish_hf` in `docs/literature_review.md`, check its licence, and register a loader in `src/video/registry.py`.
+- DeepFish video dataset: 7.6 GB archive, available from the dataset authors. It is not required by any script in this repository. To use it, obtain the archive from the dataset authors or from the Hugging Face mirror cited as `DeepFish_hf` in `docs/literature_review.md`, check its licence, and register a loader in `src/video/registry.py`.

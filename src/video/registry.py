@@ -115,7 +115,8 @@ class BrackishParquet(Dataset):
     """
 
     def __init__(self, root: str | Path, split: str = "train", fish_only: bool = True,
-                 max_items: int | None = None, split_by: str = "frame", split_seed: int = 0):
+                 max_items: int | None = None, split_by: str = "frame", split_seed: int = 0,
+                 cache_dir: str | Path | None = None):
         import pyarrow.parquet as pq
         if split_by not in ("frame", "sequence"):
             raise ValueError("split_by must be 'frame' or 'sequence'")
@@ -123,28 +124,59 @@ class BrackishParquet(Dataset):
             raise ValueError(f"unknown split {split!r}")
         self.split, self.fish_only = split, fish_only
         names = ("train", "valid", "test") if split_by == "sequence" else (split,)
-        self.pfs = []
+        self.pfs, self.files = [], []
         for nm in names:
             files = sorted(Path(root).glob(f"**/{nm}-*.parquet"))
             if not files:
                 raise FileNotFoundError(f"no parquet shard for split '{nm}' under {root}")
             self.pfs.append(pq.ParquetFile(files[0]))
+            self.files.append(files[0])
         self.rg_rows = [[pf.metadata.row_group(i).num_rows for i in range(pf.num_row_groups)] for pf in self.pfs]
         pairs = [(f, r) for f, pf in enumerate(self.pfs) for r in range(pf.metadata.num_rows)]
         if split_by == "sequence":
-            paths = [x["path"] for pf in self.pfs for x in pf.read(columns=["image"]).column("image").to_pylist()]
+            paths = [p for f in range(len(self.pfs)) for p in self._paths(f)]
             lab = assign_sequence_splits([brackish_sequence_id(p) for p in paths], seed=split_seed)
             pairs = [pr for pr, k in zip(pairs, lab) if k == ("train", "valid", "test").index(split)]
         self.items = pairs if max_items is None else pairs[:max_items]
         self.n = len(self.items)
         self._cache: tuple[int, int, object] | None = None
+        # Optional byte cache: the image bytes of each shard copied once, unchanged, to one file with an
+        # (offset, length) index, so a worker reads one image instead of a whole row group.
+        self.cache_dir = Path(cache_dir) if cache_dir else None
+        self._bins: list | None = None
+        if self.cache_dir is not None:
+            self._index = [_build_byte_cache(f, pf, self.cache_dir) for f, pf in zip(self.files, self.pfs)]
+            self._objects = [pf.read(columns=["objects"]).column("objects").to_pylist() for pf in self.pfs]
+
+    def _paths(self, f: int) -> list[str]:
+        """File names of shard ``f``, read without the image bytes."""
+        return [x["path"] for x in self.pfs[f].read(columns=["image.path"]).column("image").to_pylist()]
+
+    def _image_bytes(self, f: int, r: int) -> bytes:
+        if self._bins is None:
+            self._bins = [None] * len(self.pfs)
+        if self._bins[f] is None:
+            self._bins[f] = np.memmap(self._index[f]["bin"], dtype=np.uint8, mode="r")
+        off, ln = self._index[f]["idx"][r]
+        return self._bins[f][off:off + ln].tobytes()
+
+    def __getstate__(self):
+        # parquet file handles cannot be pickled; they are reopened from self.files after unpickling
+        state = self.__dict__.copy()
+        state["pfs"], state["_bins"], state["_cache"] = None, None, None
+        return state
+
+    def __setstate__(self, state):
+        import pyarrow.parquet as pq
+        self.__dict__.update(state)
+        self.pfs = [pq.ParquetFile(f) for f in self.files]
 
     def __len__(self) -> int:
         return self.n
 
     def sequence_ids(self) -> list[str]:
         """Sequence id of every item of this split (reads the file names only)."""
-        names = [[x["path"] for x in pf.read(columns=["image"]).column("image").to_pylist()] for pf in self.pfs]
+        names = [self._paths(f) for f in range(len(self.pfs))]
         return [brackish_sequence_id(names[f][r]) for f, r in self.items]
 
     def _row(self, i: int) -> dict:
@@ -162,12 +194,16 @@ class BrackishParquet(Dataset):
         from PIL import Image
         if not 0 <= i < self.n:
             raise IndexError(i)
-        row = self._row(i)
-        im = row["image"]
-        img = np.array(Image.open(io.BytesIO(im["bytes"])).convert("RGB"))
+        if self.cache_dir is not None:
+            f, r = self.items[i]
+            data, objects = self._image_bytes(f, r), self._objects[f][r]
+        else:
+            row = self._row(i)
+            data, objects = row["image"]["bytes"], row["objects"]
+        img = np.array(Image.open(io.BytesIO(data)).convert("RGB"))
         h, w = img.shape[:2]
         boxes, labels = [], []
-        for o in row["objects"] or []:
+        for o in objects or []:
             name = o["name"]
             for bx in o["boxes"]:
                 if self.fish_only:
@@ -178,6 +214,40 @@ class BrackishParquet(Dataset):
                     lab = BRACKISH_CLASSES.index(name) + 1
                 boxes.append([bx[0] * w, bx[1] * h, bx[2] * w, bx[3] * h]); labels.append(lab)
         return make_sample(img, boxes, labels, {"dataset": "brackish", "split": self.split, "index": i})
+
+
+def _build_byte_cache(src: Path, pf, cache_dir: Path) -> dict:
+    """Copy the image bytes of one parquet shard once to ``<cache_dir>/<shard>.bin`` with an index of
+    (offset, length) per row. The bytes are copied unchanged, so decoding them gives the same pixels as
+    decoding the parquet cell. The cache is rebuilt when the source size or row count changes."""
+    import fcntl
+    import json
+    import os
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    stem = Path(src).name.replace(".parquet", "")
+    binp, idxp, meta = cache_dir / f"{stem}.bin", cache_dir / f"{stem}.idx.npy", cache_dir / f"{stem}.json"
+    want = {"source_size": Path(os.path.realpath(src)).stat().st_size, "num_rows": pf.metadata.num_rows, "version": 1}
+    with open(cache_dir / f"{stem}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        fresh = meta.exists() and binp.exists() and idxp.exists() and json.loads(meta.read_text()) == want
+        if not fresh:
+            idx = np.zeros((pf.metadata.num_rows, 2), dtype=np.int64)
+            pos = row = 0
+            tmp = binp.with_name(binp.name + ".partial")
+            with open(tmp, "wb") as fh:
+                for g in range(pf.num_row_groups):
+                    col = pf.read_row_group(g, columns=["image"]).column("image").combine_chunks()
+                    for b in col.field("bytes").to_pylist():
+                        fh.write(b)
+                        idx[row] = (pos, len(b))
+                        pos += len(b)
+                        row += 1
+            if row != pf.metadata.num_rows:
+                raise RuntimeError(f"byte cache of {src}: wrote {row} of {pf.metadata.num_rows} rows")
+            os.replace(tmp, binp)
+            np.save(idxp, idx)
+            meta.write_text(json.dumps(want))
+    return {"bin": str(binp), "idx": np.load(idxp)}
 
 
 def _brackish(root, **kw):

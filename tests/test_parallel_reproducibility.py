@@ -39,9 +39,9 @@ def test_rf_predictions_identical_for_n_jobs_2_and_8():
     np.testing.assert_allclose(fitted[2].predict(X), fitted[8].predict(X), rtol=0, atol=1e-12)
 
 
-def test_config_sets_rf_n_jobs_to_8_and_video_workers_to_4():
+def test_config_sets_rf_n_jobs_to_8_and_video_workers_to_2():
     assert yaml.safe_load((ROOT / "configs/model.yaml").read_text())["models"]["rf"]["n_jobs"] == 8
-    assert yaml.safe_load((ROOT / "configs/video.yaml").read_text())["train"]["num_workers"] == 4
+    assert yaml.safe_load((ROOT / "configs/video.yaml").read_text())["train"]["num_workers"] == 2
 
 
 class _Images(Dataset):

@@ -13,7 +13,7 @@ abstract: >-
   Code, protocol and documentation for predicting reef fish biomass at survey
   sites from satellite-derived and gridded covariates, comparing random and
   spatial cross-validation, and producing prediction intervals for a Red Sea
-  coastal grid. No experiments have been run, so the repository contains no results.
+  coastal grid. The release includes the results of the registered biomass experiments on 1,376 survey sites and a fish detector baseline trained once on one video dataset.
 keywords:
   - reef fish
   - biomass

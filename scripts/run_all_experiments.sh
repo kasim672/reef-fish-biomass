@@ -18,6 +18,7 @@
 #   SMOKE=1           tiny fits, 2 detector steps and 8 evaluation images; everything under $SMOKE_DIR
 #                     (default /tmp/reef_smoke); no waiting, no done marker. Smoke numbers are not results.
 set -euo pipefail
+ulimit -n "$(ulimit -Hn)" 2>/dev/null || true   # DataLoader workers pass tensors through file descriptors
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 PYTHON="${PYTHON:-python}"

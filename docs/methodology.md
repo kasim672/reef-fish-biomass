@@ -94,8 +94,8 @@ Code: `src/model/aoa.py`. The method follows Meyer and Pebesma (2021, Methods in
 
 ## 10. Video baseline
 
-Code: `src/video`, `configs/video.yaml`. Faster R-CNN ResNet-50 FPN v2 initialised from COCO weights, box head for one class (fish), fine-tuned on the Brackish training split (planned: 10 epochs, batch size 4, SGD lr 0.005, cosine schedule, mixed precision). Evaluation: mAP at IoU 0.5 (torchmetrics) and per-image count error, with detections at score 0.5 and non-maximum suppression at IoU 0.5. The detector does not provide inputs to the biomass models.
+Code: `src/video`, `configs/video.yaml`. Faster R-CNN ResNet-50 FPN v2 initialised from COCO weights, box head for one class (fish), fine-tuned on the Brackish training split (10 epochs, batch size 4, SGD lr 0.005, cosine schedule, mixed precision). The round with the highest validation mAP@0.5 is kept (the first one on ties) and scored once on the test split; `scripts/summarise_detector.py` copies the test metrics without recomputing them. Evaluation: mAP at IoU 0.5 (torchmetrics) and per-image count error, with detections at score 0.5 and non-maximum suppression at IoU 0.5. The detector does not provide inputs to the biomass models.
 
-## 11. Productivity extension (planned, not implemented)
+## 11. Productivity extension (not implemented)
 
 See `docs/experimental_protocol.md`, Section 14.

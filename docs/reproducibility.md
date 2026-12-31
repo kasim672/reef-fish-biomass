@@ -2,7 +2,7 @@
 
 ## Environment
 
-Python 3.11. Install torch and torchvision separately from `requirements.txt` (the detector is not built, so the tabular code does not import them):
+Python 3.11. Install torch and torchvision separately from `requirements.txt` (only the detector uses them; the tabular code does not import them):
 
 ```
 python -m venv .venv && source .venv/bin/activate
@@ -39,7 +39,7 @@ python -m pytest -q
 
 Tests use synthetic tables, fake HTTP sessions and synthetic rasters; none needs the network. 121 tests: 121 passed in the development tree, where the Brackish files and COCO weights are present (`docs/test_output.txt`); in a clean copy of the public files 2 tests that need those files are skipped. Markers: `data` (needs downloaded files), `gpu`, `integration`. Output of the last run is in `docs/test_output.txt`.
 
-## Experiments (not yet run)
+## Experiment commands
 
 ```
 python scripts/fit_models.py --synthetic                                      # code check on synthetic data, not a result
@@ -54,13 +54,13 @@ python scripts/fit_models.py --dry-run --grid data/derived/grid_covariates.csv.g
 python scripts/fit_models.py --grid data/derived/grid_covariates.csv.gz --out results/model   # E1 to E4
 ```
 
-`fit_models.py` writes `cv.csv` (with block-bootstrap interval columns), `intervals.csv`, `importance.csv`, with `--red-sea-holdout` `red_sea_holdout.csv` and, with `--grid`, `grid_predictions.csv` (with `dissimilarity_index` and `inside_aoa`). The protocol requires each results file to record the configuration, a hash of the data table, package versions and the date; `fit_models.py` writes the three tables and does not yet record these. This is a gap to close before the first run.
+`fit_models.py` writes `cv.csv` (with block-bootstrap interval columns), `intervals.csv`, `importance.csv`, with `--red-sea-holdout` `red_sea_holdout.csv` and, with `--grid`, `grid_predictions.csv` (with `dissimilarity_index` and `inside_aoa`). The protocol requires each results file to record the configuration, a hash of the data table, package versions and the date; `fit_models.py` writes the three tables and does not record these.
 
 ## Detector
 
 ```
 python scripts/download_video_data.py                                                                    # Brackish parquet shards (0.54 GB) and COCO weights (0.18 GB)
-python scripts/train_detector.py --config configs/video.yaml --out-dir <output directory>               # about 3 h on an RTX 4060 (estimate, see README)
+python scripts/train_detector.py --config configs/video.yaml --out-dir <output directory>               # 10 rounds: 2.9 h of logged training on an RTX 4060 8 GB
 python scripts/train_detector.py --config configs/video.yaml --out-dir <output directory> --resume      # continue from last.pt after an interruption
 ```
 

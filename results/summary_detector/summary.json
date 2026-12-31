@@ -1,0 +1,64 @@
+{
+  "experiment": "E5 detector baseline",
+  "n_epochs_logged": 10,
+  "epochs_configured": 10,
+  "selected": {
+    "epoch": 3,
+    "round": 4,
+    "val_map50": 0.7568841576576233,
+    "rule": "highest validation mAP at IoU 0.5; ties go to the earliest epoch, because best.pt is replaced only on a strict improvement (src/video/train.py)"
+  },
+  "test": {
+    "split": "test",
+    "split_by": "sequence",
+    "split_seed": 0,
+    "n_images": 1258,
+    "smoke_subset": false,
+    "map50": 0.4947079122066498,
+    "count_mae": 0.6279809220985691,
+    "count_rmse": 1.6617840509869108,
+    "count_bias": -0.46899841017488075,
+    "score_thresh": 0.5,
+    "selected_epoch": 3,
+    "selected_val_map50": 0.7568841576576233,
+    "train_seed": 0,
+    "epochs_configured": 10,
+    "date_utc": "2026-12-29T15:14:15Z"
+  },
+  "timing": {
+    "epochs_resumed_part_way": [
+      0,
+      2
+    ],
+    "full_epoch_seconds_median": 1184.3857109546661,
+    "n_full_epochs": 8,
+    "logged_training_seconds_total": 10391.095413446426,
+    "note": "seconds cover training only; validation and checkpoint writing are not included"
+  },
+  "events": {
+    "resumes": [
+      {
+        "epoch": 0,
+        "step": 2000
+      },
+      {
+        "epoch": 2,
+        "step": 1500
+      }
+    ],
+    "run_all_lines": [
+      "2026-12-28 02:39:32 B1 start: detector training, 10 epochs",
+      "bash failed with exit status 137.",
+      "2026-12-28 03:17:42 B1 start: detector training, 10 epochs",
+      "bash failed with exit status 1.",
+      "2026-12-28 04:00:39 B1 resuming from outputs/detector/last.pt",
+      "2026-12-28 04:00:39 B1 start: detector training, 10 epochs",
+      "bash failed with exit status 143.",
+      "2026-12-29 18:14:17 B1 resuming from outputs/detector/last.pt",
+      "2026-12-29 18:14:17 B1 start: detector training, 10 epochs",
+      "2026-12-29 20:42:17 B1 done",
+      "2026-12-29 20:42:17 B2 start: test-split evaluation of best.pt",
+      "2026-12-29 20:44:16 B2 done"
+    ]
+  }
+}

@@ -5,6 +5,7 @@ dataset:
   fish_only: true                # 'fish' and 'small_fish' merged to one class
   split_by: sequence             # sequence: whole video sequences per split (default); frame: shards as supplied, which share sequences between splits
   split_seed: 0                  # seed of the sequence-level split
+  cache_dir: data/cache/brackish  # image bytes copied once, unchanged, for fast per-image reads (git-ignored)
 weights:
   coco: data/raw/weights/fasterrcnn_resnet50_fpn_v2_coco-dd69338a.pth
 model:
@@ -19,7 +20,7 @@ train:
   momentum: 0.9
   weight_decay: 0.0005
   seed: 0
-  num_workers: 4
+  num_workers: 2
   amp: true
   checkpoint_every: 500          # steps between last.pt saves (about 3.5 min at 9.63 images/s with batch 4)
   out_dir: outputs/video

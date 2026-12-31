@@ -26,6 +26,8 @@ def evaluate_loader(model, loader, device="cpu", score_thresh: float = 0.5) -> d
         outs = model([im.to(device) for im in images])
         for o, t in zip(outs, targets):
             o = {k: v.cpu() for k, v in o.items()}
+            # copy the target out of the worker's shared memory, so no file handle stays open per image
+            t = {k: (v.clone() if torch.is_tensor(v) else v) for k, v in t.items()}
             all_p.append(o); all_t.append(t)
             pc.append(count_detections(o, score_thresh)); tc.append(count_targets(t))
     return {**map50(all_p, all_t), **count_metrics(pc, tc), "score_thresh": score_thresh}

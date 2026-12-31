@@ -1,6 +1,6 @@
 # Model card
 
-Status (2026-12-28): the biomass models were fitted and cross-validated on the survey table; performance figures are in the README (Section 7) and `results/summary_models/`. Spatial-CV skill is low (best R2 0.134). The detector is training and has no figures. This card describes intended use and known limits.
+Status (2026-12-28): the biomass models were fitted and cross-validated on the survey table; performance figures are in the README (Section 7) and `results/summary_models/`. Spatial-CV skill is low (best R2 0.134). The detector baseline was trained and scored once on the test split (README Section 7.4, `results/summary_detector/`). This card describes intended use and known limits.
 
 ## Statistical models
 
@@ -28,7 +28,7 @@ Comparing covariate sets and model families for predicting site-level reef fish 
 - Prediction outside shallow tropical reefs, or for survey methods other than visual transects.
 - Commercial use of derived biomass values (FishBase parameters are CC BY-NC 4.0).
 
-## Factors affecting performance (expected, not measured)
+## Factors that may affect performance
 
 Training sites are 74 % Australian (1,022 of 1,376), and only 29 are in the Red Sea. Models may transfer poorly to Red Sea conditions (higher SST, low chlorophyll-a, different fish assemblages). Coordinates are rounded to 0.01 degrees. Covariates are climatologies, not survey-year values. Permutation importance is shared among correlated covariates.
 
@@ -45,11 +45,14 @@ Conformal intervals give average coverage over sites under exchangeability of th
 | Data | Brackish detection dataset, mirror `moondream/brackish_underwater`, CC BY 4.0 per the mirror card (`docs/data_card.md`, section 6; the supplied splits share video sequences, so a sequence-level split is used) |
 | Input | RGB image, resized to shorter side 640 px and longer side at most 1138 px |
 | Output | boxes, scores, labels; fish count per image after non-maximum suppression at IoU 0.5 and score 0.5 |
-| Planned training | 10 epochs, batch size 4, SGD lr 0.005 with cosine schedule, mixed precision, 3 trainable backbone stages (`configs/video.yaml`); not run |
+| Training | 10 epochs, batch size 4, SGD lr 0.005 with cosine schedule, mixed precision, 3 trainable backbone stages (`configs/video.yaml`); run on 2026-12-28 and 2026-12-29 on an RTX 4060 8 GB, 2.9 h of logged training, resumed twice from checkpoints |
+| Parameters | 43.3 M |
+| Selected checkpoint | round 4 of 10, validation mAP@0.5 0.757 (1,243 images, 8 sequences) |
+| Test result (scored once) | mAP@0.5 0.495; count MAE 0.628, RMSE 1.662, bias -0.469 fish per image (1,258 images, 8 sequences) |
 | Metrics | mAP at IoU 0.5 (torchmetrics) and count MAE, RMSE and bias per image |
 | Measured throughput (RTX 4060, random tensors, 720 x 1280, batch 4, mixed precision) | inference 23.2 images/s, 1.39 GB peak memory; training 9.63 images/s, 4.28 GB peak memory (`results/benchmarks/detector_throughput.json`, 10 inference and 14 training steps, random initial weights) |
 
-The detector has not been trained, so there are no detection scores. Intended use is a counting baseline for fixed-camera underwater video. The training domain is turbid temperate water with a fixed camera, and no coral reef video is involved, so reef counts are out of scope. The detector does not feed the biomass models. Counting per image is not MaxN per clip unless frames are grouped; `max_count_per_clip` supports the latter.
+Detection scores are in README Section 7.4; they come from one training seed. Intended use is a counting baseline for fixed-camera underwater video. The training domain is turbid temperate water with a fixed camera, and no coral reef video is involved, so reef counts are out of scope. The detector does not feed the biomass models. Counting per image is not MaxN per clip unless frames are grouped; `max_count_per_clip` supports the latter.
 
 ## Ethical and data considerations
 

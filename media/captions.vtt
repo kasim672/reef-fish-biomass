@@ -1,0 +1,59 @@
+WEBVTT
+
+00:00:00.080 --> 00:00:04.870
+Can gridded and satellite layers predict
+fish biomass at unsurveyed reefs?
+
+00:00:05.440 --> 00:00:07.430
+How far can a Red Sea map be trusted?
+
+00:00:08.060 --> 00:00:11.490
+There are 1,376 sites in 20 countries,
+
+00:00:11.800 --> 00:00:13.290
+29 in the Red Sea.
+
+00:00:13.960 --> 00:00:17.590
+Covariates are map layers, such
+as sea temperature and depth.
+
+00:00:18.080 --> 00:00:20.110
+A random forest predicts biomass.
+
+00:00:20.880 --> 00:00:23.750
+Test sites sit in separate
+100 kilometre blocks.
+
+00:00:24.300 --> 00:00:25.410
+With spatial blocks,
+
+00:00:25.680 --> 00:00:28.260
+R squared is 0.134.
+
+00:00:28.300 --> 00:00:32.470
+Random folds give 0.295,
+which overstates skill.
+
+00:00:33.120 --> 00:00:36.820
+The area of applicability is where
+covariates resemble training sites.
+
+00:00:36.860 --> 00:00:42.320
+12.5 percent of 14,118 grid cells lie
+
+00:00:42.360 --> 00:00:43.260
+outside.
+
+00:00:43.620 --> 00:00:45.990
+A separate detector counts fish in video.
+
+00:00:46.600 --> 00:00:49.770
+On 1,258 held-out images,
+
+00:00:50.080 --> 00:00:52.660
+mean average precision is 0.495.
+
+00:00:52.700 --> 00:00:58.590
+The detector was trained and tested on
+frames from a brackish-water video
+dataset.

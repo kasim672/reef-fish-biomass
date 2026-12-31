@@ -152,7 +152,7 @@ def run(config_path: str | Path, out_dir: str | Path | None = None, max_steps: i
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out = Path(out_dir or t["out_dir"])
     kw = {"root": d["root"], "fish_only": d["fish_only"], "split_by": d.get("split_by", "frame"),
-          "split_seed": d.get("split_seed", 0)}
+          "split_seed": d.get("split_seed", 0), "cache_dir": d.get("cache_dir")}
     train_ds = get_dataset(d["name"], split="train", **kw)
     # smoke tests (max_steps set) validate on 8 images only; a full run validates on the whole split
     val_ds = get_dataset(d["name"], split="valid", **kw, max_items=8 if max_steps is not None else None)

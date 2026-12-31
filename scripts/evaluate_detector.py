@@ -42,7 +42,8 @@ def main(argv=None) -> int:
     cfg = yaml.safe_load(Path(a.config).read_text())
     d, m, t = cfg["dataset"], cfg["model"], cfg["train"]
     ds = get_dataset(d["name"], root=d["root"], split="test", fish_only=d["fish_only"],
-                     split_by=d.get("split_by", "frame"), split_seed=d.get("split_seed", 0), max_items=a.max_images)
+                     split_by=d.get("split_by", "frame"), split_seed=d.get("split_seed", 0),
+                     cache_dir=d.get("cache_dir"), max_items=a.max_images)
     loader = DataLoader(ds, batch_size=t["batch_size"], num_workers=t["num_workers"], collate_fn=collate,
                         worker_init_fn=worker_init_fn, generator=torch.Generator().manual_seed(t["seed"]))
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

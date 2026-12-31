@@ -1,0 +1,17 @@
+{
+  "split": "test",
+  "split_by": "sequence",
+  "split_seed": 0,
+  "n_images": 1258,
+  "smoke_subset": false,
+  "map50": 0.4947079122066498,
+  "count_mae": 0.6279809220985691,
+  "count_rmse": 1.6617840509869108,
+  "count_bias": -0.46899841017488075,
+  "score_thresh": 0.5,
+  "selected_epoch": 3,
+  "selected_val_map50": 0.7568841576576233,
+  "train_seed": 0,
+  "epochs_configured": 10,
+  "date_utc": "2026-12-29T15:14:15Z"
+}
